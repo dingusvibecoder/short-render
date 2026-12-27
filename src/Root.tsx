@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Card} from './card/Full';
-export const Root: React.FC = () => <Composition id="Card" component={Card} width={1080} height={1920} fps={30} durationInFrames={1013} />;
+import {Noise} from './noise/Full';
+export const Root: React.FC = () => <Composition id="Noise" component={Noise} width={1080} height={1920} fps={30} durationInFrames={998} />;
