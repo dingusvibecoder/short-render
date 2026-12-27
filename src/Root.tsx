@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Fold} from './fold/Full';
-export const Root: React.FC = () => <Composition id="Fold" component={Fold} width={1080} height={1920} fps={30} durationInFrames={704} />;
+import {PrintVid} from './print/Full';
+export const Root: React.FC = () => <Composition id="PrintVid" component={PrintVid} width={1080} height={1920} fps={30} durationInFrames={456} />;
