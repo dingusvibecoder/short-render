@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Group} from './group/Full';
-export const Root: React.FC = () => <Composition id="Group" component={Group} width={1080} height={1920} fps={30} durationInFrames={957} />;
+import {Autocorrect} from './autocorrect/Full';
+export const Root: React.FC = () => <Composition id="Autocorrect" component={Autocorrect} width={1080} height={1920} fps={30} durationInFrames={964} />;
