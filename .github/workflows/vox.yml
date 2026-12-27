@@ -6,13 +6,13 @@ jobs:
   gen:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: {fail-fast: false, matrix: {i: [0]}}
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu torchaudio==2.6.0+cpu chatterbox-tts==0.1.7 faster-whisper "setuptools<81"
-      - run: python gen.py ${{ matrix.i }} 14
+      - run: python gen.py ${{ matrix.i }} 7
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'v${{ matrix.i }}', path: vox, retention-days: 1}
