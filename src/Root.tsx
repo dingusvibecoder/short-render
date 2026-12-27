@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Race} from './race/Full';
-export const Root: React.FC = () => <Composition id="Race" component={Race} width={1080} height={1920} fps={30} durationInFrames={957} />;
+import {Router} from './router/Full';
+export const Root: React.FC = () => <Composition id="Router" component={Router} width={1080} height={1920} fps={30} durationInFrames={1006} />;
