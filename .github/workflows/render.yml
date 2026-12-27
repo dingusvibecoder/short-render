@@ -16,7 +16,7 @@ jobs:
       - run: |
           A=$(( 420 * ${{ matrix.i }} / 20 )); B=$(( 420 * (${{ matrix.i }} + 1) / 20 - 1 ))
           P=$(printf %02d ${{ matrix.i }})
-          for t in 1 2 3; do npx remotion render src/index.ts BedVid out/p$P.mp4 --codec=h264 --crf=15 --frames=$A-$B --muted --gl=swangle --concurrency=2 --timeout=240000 && break; done
+          for t in 1 2 3; do npx remotion render src/index.ts NpcVid out/p$P.mp4 --codec=h264 --crf=15 --frames=$A-$B --muted --gl=swangle --concurrency=2 --timeout=240000 && break; done
           test -s out/p$P.mp4
       - uses: actions/upload-artifact@v4
         with: {name: 'p${{ matrix.i }}', path: out/*.mp4, retention-days: 1}
@@ -29,4 +29,4 @@ jobs:
         with: {path: parts, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan done-bed; git rm -rfq --cached .; git add -f parts; git commit -qm "bed"; git push -f origin done-bed
+          git checkout --orphan done-npc; git rm -rfq --cached .; git add -f parts; git commit -qm "npc"; git push -f origin done-npc
