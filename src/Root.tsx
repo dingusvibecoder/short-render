@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {AngleVid} from './angle/Full';
-export const Root: React.FC = () => <Composition id="AngleVid" component={AngleVid} width={1080} height={1920} fps={30} durationInFrames={432} />;
+import {BedVid} from './bed/Full';
+export const Root: React.FC = () => <Composition id="BedVid" component={BedVid} width={1080} height={1920} fps={30} durationInFrames={420} />;
