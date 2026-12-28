@@ -41,7 +41,7 @@ const acts = (a: string, f: number): any => {
 
 const label = (t: string, bg: string, fg: string, w = 512, h = 256) => paint('lb' + t + bg + w + h, w, h, (g) => {
   g.fillStyle = bg; g.fillRect(0, 0, w, h); g.strokeStyle = fg; g.lineWidth = 10; g.strokeRect(10, 10, w - 20, h - 20);
-  const rows = t.split('|'), s = Math.min(h / (rows.length + 0.6), (w * 1.55) / Math.max(...rows.map((r) => r.length), 3));
+  const rows = (t ?? '!').split('|'), s = Math.min(h / (rows.length + 0.6), (w * 1.55) / Math.max(...rows.map((r) => r.length), 3));
   g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `bold ${s}px Arial`;
   rows.forEach((r, i) => g.fillText(r, w / 2, h / 2 + (i - (rows.length - 1) / 2) * s * 1.05));
 });
