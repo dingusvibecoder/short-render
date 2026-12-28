@@ -6,7 +6,7 @@ jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: {fail-fast: false, matrix: {g: ["26", "171", "316", "461", "586", "721", "866", "1001"]}}
+    strategy: {fail-fast: false, matrix: {g: ["26", "141", "276", "391", "506", "641", "766", "881"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +15,7 @@ jobs:
       - run: npx remotion browser ensure
       - run: |
           npx remotion bundle src/index.ts --out-dir b
-          for f in ${{ matrix.g }}; do npx remotion still b StXgut out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
+          for f in ${{ matrix.g }}; do npx remotion still b StXfoot out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
       - id: k
         run: echo "k=$(echo '${{ matrix.g }}' | tr ' ' '-')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -30,4 +30,4 @@ jobs:
         with: {path: stills, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan shown-st-xgut; git rm -rfq --cached .; git add -f stills; git commit -qm "st-xgut"; git push -f origin shown-st-xgut
+          git checkout --orphan shown-st-xfoot; git rm -rfq --cached .; git add -f stills; git commit -qm "st-xfoot"; git push -f origin shown-st-xfoot
