@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {StCbox} from './st-cbox/Full';
-export const Root: React.FC = () => <Composition id="StCbox" component={StCbox} width={1080} height={1920} fps={30} durationInFrames={1671} />;
+import {StXbrain} from './st-xbrain/Full';
+export const Root: React.FC = () => <Composition id="StXbrain" component={StXbrain} width={1080} height={1920} fps={30} durationInFrames={976} />;
