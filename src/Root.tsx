@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {ExBhouse} from './ex-bhouse/Full';
-export const Root: React.FC = () => <Composition id="ExBhouse" component={ExBhouse} width={1080} height={1920} fps={30} durationInFrames={974} />;
+import {ExBphone} from './ex-bphone/Full';
+export const Root: React.FC = () => <Composition id="ExBphone" component={ExBphone} width={1080} height={1920} fps={30} durationInFrames={1032} />;
