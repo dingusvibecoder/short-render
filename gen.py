@@ -4,7 +4,7 @@ from faster_whisper import WhisperModel
 from chatterbox.tts import ChatterboxTTS
 i,K=map(int,sys.argv[1:3]); torch.set_num_threads(os.cpu_count())
 jobs=[(s,a,w,t) for s,L in S.items() for a,w,t in L]+[(s,a,'N2',t) for s,L in S.items() for a,w,t in L if w=='N']
-jobs=[j for j in jobs if j[0] in ('bcar','bplane','bhouse','bphone') and j[2]=='ADAM'][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
+jobs=[j for j in jobs if j[0] in ('qgrease','qquicksand','qstorm','popcorn','manhole','zipper','snack','spinstop') and j[2]!='N2'][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
 norm=lambda x:re.sub(r'[^a-z0-9 ]','',x.lower())
 for s,a,w,t in jobs:
     ref,ex,cfg=WHO[w]; x=t.replace('*','').replace('G P S','GPS'); 
