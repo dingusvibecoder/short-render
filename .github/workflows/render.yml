@@ -6,7 +6,7 @@ jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: {fail-fast: false, matrix: {g: ["88", "192", "273", "369", "439", "501", "587", "675", "753", "835", "892", "986", "1066", "1173", "1298"]}}
+    strategy: {fail-fast: false, matrix: {g: ["102", "233", "302", "438", "564", "641", "769", "861", "940", "1025", "1103", "1185", "1277", "1379", "1512"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +15,7 @@ jobs:
       - run: npx remotion browser ensure
       - run: |
           npx remotion bundle src/index.ts --out-dir b
-          for f in ${{ matrix.g }}; do npx remotion still b StTbanana out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
+          for f in ${{ matrix.g }}; do npx remotion still b StCbox out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
       - id: k
         run: echo "k=$(echo '${{ matrix.g }}' | tr ' ' '-')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -30,4 +30,4 @@ jobs:
         with: {path: stills, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan shown-st-tbanana; git rm -rfq --cached .; git add -f stills; git commit -qm "st-tbanana"; git push -f origin shown-st-tbanana
+          git checkout --orphan shown-st-cbox; git rm -rfq --cached .; git add -f stills; git commit -qm "st-cbox"; git push -f origin shown-st-cbox

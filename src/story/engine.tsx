@@ -7,16 +7,18 @@ import {FONT} from '../kit';
 import {Badge} from '../real/kit';
 import {Arm, Bell, blinkAt, Bx, Cy, Dog, Folk, Gran, Guy, hash, Kevin, Leo, Mayor, mix, Mom, P, paint, Shot, sm, Sp, step, Town, Bird} from '../rbx2/kit';
 import {hot} from '../rbx2/giant';
+import * as T2 from '../toon/kit';
 
 export type Who = {c: string; x?: number; y?: number; z?: number; ry?: number; act?: string; mood?: any; s?: number; hat?: any; hatR?: number; to?: [number, number]; py?: number; px?: number; nod?: number; says?: string};
 export type Prop = {k: string; p?: V3; ry?: number; s?: number; t?: string; c?: string; n?: number; to?: V3};
-export type Cut = {at: string; w?: string; set: string; cam?: string; on?: V3; who?: Who[]; crowd?: number; props?: Prop[]; fx?: string; wall?: string; top?: string};
+export type Cut = {at: string; w?: string; set: string; cam?: string; on?: V3; who?: Who[]; crowd?: number; props?: Prop[]; fx?: string; wall?: string; top?: string; pop?: string};
 type Line = {id: string; who: string; at: number; dur: number; words: [string, number][]; m: number[]};
 type TL = {total: number; lines: Line[]};
 
 const CAST: Record<string, React.FC<any>> = {leo: Leo, mom: Mom, kevin: Kevin, gran: Gran, mayor: Mayor, bell: Bell,
   twin: (q) => <Guy hair="beanie" fit="hoodie" top="#d8dde2" low="#c2c8d0" skin="#e9eef2" shoe="#aab2bc" {...q} />,
   shade: (q) => <Guy hair="bald" fit="hoodie" skin="#0b0b10" top="#0b0b10" low="#0b0b10" shoe="#0b0b10" {...q} />};
+const TCAST: Record<string, React.FC<any>> = {...CAST, leo: T2.Leo, mom: T2.Mom, kevin: T2.Kevin, gran: T2.Gran, mayor: T2.Mayor, bell: T2.Bell};
 const acts = (a: string, f: number): any => {
   const s = Math.sin(f * 0.3), up: Arm = [2.75, 0.3, 0.35];
   switch (a) {
@@ -107,7 +109,7 @@ const Room: React.FC<{k: string; wall?: string}> = ({k, wall}) => {
 
 const CAM: Record<string, [V3, V3, number]> = {wide: [[0.6, 2.3, 8.6], [0, 1.35, 0], 46], med: [[0.4, 1.75, 6.8], [0, 1.4, 0], 42], close: [[0.2, 1.85, 3.1], [0, 1.85, 0], 37], low: [[1.3, 0.35, 4.3], [0, 1.6, 0], 52], high: [[0.5, 5.6, 6.8], [0, 0.6, -0.6], 46], far: [[1.5, 3.4, 13], [0, 1.8, -2], 50], side: [[3.2, 1.8, 4.6], [0, 1.35, 0], 40]};
 
-export const make = (timeline: unknown, cutsIn: unknown) => {
+export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
   const T = timeline as TL, C = cutsIn as Cut[];
   const ln = (id: string) => T.lines.find((l) => l.id === id)!;
   const start = (c: Cut) => Math.max(0, (c.w ? (ln(c.at).words.find((q) => q[0].toLowerCase().includes(c.w!)) ?? ln(c.at).words[0])[1] : ln(c.at).at) - 3);
@@ -119,17 +121,18 @@ export const make = (timeline: unknown, cutsIn: unknown) => {
     const e = sm(0, 1, t), drift = push ? 0 : (e - 0.5) * 0.7, q = c.fx === 'quake' ? [Math.sin(f * 2.1) * 0.05, Math.sin(f * 2.7) * 0.05] : [0, 0];
     const cam: V3 = [mix(base[0][0], to[0][0], push ? e : 0) + on[0] + drift + q[0], mix(base[0][1], to[0][1], push ? e : 0) + on[1] + q[1], mix(base[0][2], to[0][2], push ? e : 0) + on[2] - (push ? 0 : e * 0.25)];
     const look: V3 = [mix(base[1][0], to[1][0], push ? e : 0) + on[0], mix(base[1][1], to[1][1], push ? e : 0) + on[1], on[2]];
+    if (toon) { const z = 1 - 0.22 * Math.exp(-Math.max(0, f - a) / 3) - (e - 0.5) * 0.06; for (const n of [0, 1, 2]) cam[n] = look[n] + (cam[n] - look[n]) * z; }
     const out = ['street', 'night', 'dusk', 'day'].includes(c.set);
     const air: any = !out ? 'in' : c.set === 'night' ? 'night' : c.set === 'dusk' ? 'dusk' : c.set === 'day' ? 'blue' : 'haze';
-    return <Shot air={air} cam={cam} look={look} fov={base[2]} fog={!out ? [25, 70] : [14, 70]} g={{dof: 0}}>
-      {out ? <><Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.4 : 0} />{c.set === 'night' && <><pointLight position={[1, 3.6, 3]} intensity={45} color="#ffd0a0" /><pointLight position={[-3, 3, -3]} intensity={30} color="#80a0ff" /></>}</> : <Room k={c.set} wall={c.wall} />}
+    return <Shot air={toon && out && air === 'haze' ? 'blue' : air} roll={toon ? Math.sin(a * 7.3) * 0.035 : 0} cam={cam} look={look} fov={base[2]} fog={!out ? [25, 70] : [14, 70]} g={{dof: 0}}>
+      {out ? <>{toon ? <T2.Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.25 : 0} /> : <Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.4 : 0} />}{c.set === 'night' && <><pointLight position={[1, 3.6, 3]} intensity={45} color="#ffd0a0" /><pointLight position={[-3, 3, -3]} intensity={30} color="#80a0ff" /></>}</> : <Room k={c.set} wall={c.wall} />}
       {(c.who ?? []).map((w, i) => {
-        const G = CAST[w.c] ?? Folk, m = w.to ? sm(0, 0.85, t) : 0, x = mix(w.x ?? 0, w.to?.[0] ?? 0, m), z = mix(w.z ?? 0, w.to?.[1] ?? 0, m);
+        const G = toon ? TCAST[w.c] ?? T2.Folk : CAST[w.c] ?? Folk, m = w.to ? sm(0, 0.85, t) : 0, x = mix(w.x ?? 0, w.to?.[0] ?? 0, m), z = mix(w.z ?? 0, w.to?.[1] ?? 0, m);
         const talking = say && (say.who === (w.says ?? w.c.toUpperCase()));
         const act = acts(w.act ?? 'idle', f + i * 11), lie = w.act === 'sleep';
         return <G key={i} i={i + 2} {...act} p={[x, w.y ?? (lie ? 0.85 : w.act === 'sit' ? -0.35 : 0), z]} ry={w.ry ?? 0} s={w.s ?? 1} nod={w.nod ?? 0} {...(w.hat ? {hat: w.hat} : {})} {...(w.hatR ? {hatR: w.hatR} : {})} face={{mood: w.mood ?? 'calm', py: w.py ?? 0, px: w.px ?? 0, blink: blinkAt(f, i), ...(talking ? {mouth: say!.m?.[f - say!.at] ?? 0} : {})}} />;
       })}
-      {c.crowd ? [...Array(c.crowd)].map((_, i) => { const s = i % 2 ? 1 : -1; return <Folk key={'c' + i} i={i + 1} p={[s * (1.6 + hash(i, 3) * 1.4), 0, -0.8 - Math.floor(i / 2) * 1.3]} ry={-s * 0.3} face={{mood: c.fx === 'scare' ? 'scared' : 'calm', blink: blinkAt(f, i)}} />; }) : null}
+      {c.crowd ? [...Array(c.crowd)].map((_, i) => { const s = i % 2 ? 1 : -1; const F2 = toon ? T2.Folk : Folk; return <F2 key={'c' + i} i={i + 1} p={[s * (1.6 + hash(i, 3) * 1.4), 0, -0.8 - Math.floor(i / 2) * 1.3]} ry={-s * 0.3} face={{mood: c.fx === 'scare' ? 'scared' : 'calm', blink: blinkAt(f, i)}} />; }) : null}
       {(c.props ?? []).map((p, i) => <PropV key={i} q={p} f={f} t={t} />)}
     </Shot>;
   };
@@ -143,6 +146,7 @@ export const make = (timeline: unknown, cutsIn: unknown) => {
       {c.fx === 'dark' && <AbsoluteFill style={{background: '#000', opacity: sm(b - 14, b - 4, f)}} />}
       {c.top && <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center', fontFamily: FONT, fontSize: 96, color: '#ffd52e', WebkitTextStroke: '16px #15100c', paintOrder: 'stroke fill', transform: `scale(${0.7 + 0.3 * sm(a, a + 6, f)})`}}>{c.top}</div>}
       {q && <div style={{position: 'absolute', left: 50, right: 50, top: 1235, textAlign: 'center', fontFamily: FONT, fontSize: 84, lineHeight: 1.06, color: '#fff', WebkitTextStroke: '15px #15100c', paintOrder: 'stroke fill', transform: `scale(${k})`}}>{q.w.map(([w], j) => <span key={j} style={{color: w.startsWith('*') ? '#ffd52e' : '#fff'}}>{w.replace(/\*/g, '') + (j < q.w.length - 1 ? ' ' : '')}</span>)}</div>}
+      {c.pop && f - a < 30 && <div style={{position: 'absolute', top: 430, left: 60, right: 60, textAlign: i % 2 ? 'right' : 'left', fontFamily: FONT, fontSize: 135, color: ['#ffe03a', '#ff5a5a', '#5affb0'][i % 3], WebkitTextStroke: '18px #140d12', paintOrder: 'stroke fill', transform: `rotate(${i % 2 ? 9 : -9}deg) scale(${f - a < 5 ? 0.3 + (f - a) * 0.2 : 1 + Math.sin((f - a) * 0.8) * 0.05})`}}>{c.pop}</div>}
       <Badge a={T.total - 100} y={330} />
     </AbsoluteFill>;
   };
