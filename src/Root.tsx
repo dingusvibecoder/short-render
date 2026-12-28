@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {StXsun} from './st-xsun/Full';
-export const Root: React.FC = () => <Composition id="StXsun" component={StXsun} width={1080} height={1920} fps={30} durationInFrames={933} />;
+import {StXwave} from './st-xwave/Full';
+export const Root: React.FC = () => <Composition id="StXwave" component={StXwave} width={1080} height={1920} fps={30} durationInFrames={947} />;
