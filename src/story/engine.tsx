@@ -90,7 +90,7 @@ const Room: React.FC<{k: string; wall?: string}> = ({k, wall}) => {
   </group>;
 };
 
-const CAM: Record<string, [V3, V3, number]> = {wide: [[0.6, 2.3, 8.6], [0, 1.35, 0], 46], med: [[0.4, 1.7, 5.4], [0, 1.45, 0], 40], close: [[0.2, 1.85, 3.1], [0, 1.85, 0], 37], low: [[1.3, 0.35, 4.3], [0, 1.6, 0], 52], high: [[0.5, 5.6, 6.8], [0, 0.6, -0.6], 46], far: [[1.5, 3.4, 13], [0, 1.8, -2], 50], side: [[4.4, 1.7, 3.4], [0, 1.35, 0], 40]};
+const CAM: Record<string, [V3, V3, number]> = {wide: [[0.6, 2.3, 8.6], [0, 1.35, 0], 46], med: [[0.4, 1.75, 6.8], [0, 1.4, 0], 42], close: [[0.2, 1.85, 3.1], [0, 1.85, 0], 37], low: [[1.3, 0.35, 4.3], [0, 1.6, 0], 52], high: [[0.5, 5.6, 6.8], [0, 0.6, -0.6], 46], far: [[1.5, 3.4, 13], [0, 1.8, -2], 50], side: [[3.2, 1.8, 4.6], [0, 1.35, 0], 40]};
 
 export const make = (timeline: unknown, cutsIn: unknown) => {
   const T = timeline as TL, C = cutsIn as Cut[];
