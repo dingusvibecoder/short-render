@@ -6,7 +6,7 @@ jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: {fail-fast: false, matrix: {g: ["26", "171", "316", "451", "586", "691", "826", "951", "1076"]}}
+    strategy: {fail-fast: false, matrix: {g: ["26", "161", "296", "441", "546", "701", "846", "971", "1056"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +15,7 @@ jobs:
       - run: npx remotion browser ensure
       - run: |
           npx remotion bundle src/index.ts --out-dir b
-          for f in ${{ matrix.g }}; do npx remotion still b StXcap out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
+          for f in ${{ matrix.g }}; do npx remotion still b StXbub out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
       - id: k
         run: echo "k=$(echo '${{ matrix.g }}' | tr ' ' '-')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -30,4 +30,4 @@ jobs:
         with: {path: stills, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan shown-st-xcap; git rm -rfq --cached .; git add -f stills; git commit -qm "st-xcap"; git push -f origin shown-st-xcap
+          git checkout --orphan shown-st-xbub; git rm -rfq --cached .; git add -f stills; git commit -qm "st-xbub"; git push -f origin shown-st-xbub
