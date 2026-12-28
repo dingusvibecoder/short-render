@@ -43,7 +43,37 @@ S={
 'alarm':[('a1','ALARM',"Good morning! It's six *thirty!"),('n1','N',"You hit snooze. And your alarm took it *personally."),('a2','ALARM',"Oh. So we're *hitting now?"),('n2','N',"Nine minutes later, it came back. With a *rooster."),('n3','N',"You hit snooze again. So it hired a marching *band."),('y1','YOU',"Five more *minutes!"),('a3','ALARM',"You leave me *no choice."),('n4','N',"And it called your *mom."),('m1','MOM',"Why are you *still in bed?!"),('n5','N',"You've never moved so *fast. Teeth. Shoes. Toast. *Run!"),('n6','N',"You reach school with one second left. And it's *empty."),('y2','YOU',"Where is *everybody?"),('a4','ALARM',"Oh. It's *Saturday."),('y3','YOU',"You *knew?!"),('a5','ALARM',"Nobody hits me, and *sleeps.")],
 'gps':[('g1','GPS',"In one hundred feet, turn *left."),('y1','YOU',"Nah. I know a *shortcut."),('g2','GPS',"Oh. *You know."),('n1','N',"Never ignore your G P S. It *remembers."),('g3','GPS',"In two hundred feet, admit you were *wrong."),('n2','N',"You keep driving. So it starts getting *even."),('g4','GPS',"Turn right. Into the *lake."),('y2','YOU',"There's no *road!"),('g5','GPS',"I know a *shortcut."),('n3','N',"Now you're soaked. And there's a *duck in the back seat."),('g6','GPS',"The duck wanted to turn *left, too."),('y3','YOU',"Okay, I'm *sorry! Just take me home."),('g7','GPS',"Thank you. Was that so *hard?"),('n4','N',"So you do everything it says. Every single *turn."),('g8','GPS',"You have arrived. At your *ex's house."),('y4','YOU',"No. No no no *no!"),('g9','GPS',"He cries about you *daily!")],
 'check':[('n1','N',"You came here for one *banana."),('m1','MACHINE',"Unexpected item in the bagging area."),('y1','YOU',"It's the *banana."),('m2','MACHINE',"Please remove the banana. Where is the *banana?"),('n2','N',"So you stand very, very *still."),('m4','MACHINE',"Unexpected *human in the bagging area."),('y2','YOU',"*What?!"),('m5','MACHINE',"Help is on the way."),('n3','N',"Help is *Greg. Greg is watching forty machines. Greg hasn't slept since *March."),('r1','GREG',"It does this to *everyone."),('n4','N',"He taps his card. And the machine *forgives you."),('m6','MACHINE',"Would you like a *receipt?"),('y3','YOU',"No, thank you."),('m7','MACHINE',"Printing *receipt."),('n5','N',"Eleven minutes later, you're finally *home. With forty feet of receipt."),('n6','N',"And the banana, is still at the *store."),('m8','MACHINE',"Unattended *banana.")]}
+S['marbles']=[('m1','NICK',"Pick a marble. Choose *carefully."),('m2','NICK',"And they're off! Chad takes the lead!"),('m3','NICK',"Gary is... stuck. On the very first *peg."),('m4','NICK',"Wait. Why is there a *goose?"),('m5','NICK',"The goose is beating up *Grandma!"),('m6','NICK',"Chad is way out in front. Chad cannot *lose."),('m7','NICK',"Steve hits the *yeet pad!"),('m8','NICK',"Again! And *again!"),('m9','NICK',"Chad stops to *celebrate. Bold choice."),('m10','NICK',"The goose kicks Grandma into the *lead!"),('m11','NICK',"Grandma! Grandma! *Grandma wins!"),('m12','NICK',"Gary is still *racing.")]
 # who: (reference voice, exaggeration, cfg)
 WHO={'ADAM':('am_adam',.45,.5),'NICK':('am_echo',.7,.4),'N':('am_michael',.6,.4),'N2':(None,.6,.4),'T':('am_puck',.65,.4),'YOU':('am_puck',.85,.35),'FRIEND':('am_echo',.6,.4),'BALD':('am_onyx',.7,.4),'CRUSH':('af_heart',.6,.4),'DRIVER':('bm_lewis',.75,.4),'ALARM':('am_fenrir',.95,.3),'MOM':('af_sarah',1.1,.3),'GPS':('af_bella',.45,.5),'MACHINE':('af_nova',.35,.5),'GREG':('bm_george',.4,.5)}
 if __name__=='__main__':
     print({k:(len(v),sum(len(x[2].split()) for x in v)) for k,v in S.items()})
+S['lookup']=[('n1','ADAM',"In my town, nobody is allowed to look *up."),
+('n2','ADAM',"Everybody wears a giant *hat. Umbrellas stay open, even in the *shower."),
+('n3','ADAM',"The birds here *walk. Even Kevin's dog wears a *lampshade."),
+('n4','ADAM',"And if there is a puddle, somebody covers it in four *seconds. Because of the *reflection."),
+('n5','ADAM',"The mayor says, if you see it, it sees *you."),
+('n6','ADAM',"The last man who looked up was Mister *Bell. All they ever found was his hat. It was *flat."),
+('n7','ADAM',"I'm Leo. I have lived here my whole life, and I have never seen the *sky."),
+('n8','ADAM',"I asked my mom what color it is. She said, *beige, probably."),
+('n9','ADAM',"But something was *weird. Every night at nine, the whole town shakes. Plates. Beds. *Grandma."),
+('n10','ADAM',"And one day, the rain got in my mouth. It was *salty."),
+('n11','ADAM',"Rain is not salty. You know what *is?"),
+('n12','ADAM',"That night, the shaking was the worst *ever. Roofs cracked. The mayor screamed."),
+('b1','GREG',"Hats on! Eyes *down!"),
+('n13','ADAM',"Everybody stared at their shoes. But I saw one puddle that nobody had *covered."),
+('n14','ADAM',"So I *looked."),
+('n15','ADAM',"There was a *face. Bigger than the whole town. And it was *crying."),
+('n16','ADAM',"It was not hunting us. It was holding up a *mountain. Right over our heads."),
+('n17','ADAM',"For a hundred years it had been catching the same rock. And not one person ever *looked."),
+('n18','ADAM',"Its arms were shaking. *That was the shaking. And then, one finger *slipped."),
+('n19','ADAM',"So I took off my hat. I looked straight up. And I yelled,"),
+('l1','YOU',"*Thank you!"),
+('n20','ADAM',"One giant eye *opened."),
+('n21','ADAM',"It looked right at me. And it *smiled."),
+('n22','ADAM',"My mom took off her hat. Then Kevin. Then the *dog. The whole town, looking *up."),
+('n23','ADAM',"And the giant stood up straight, and threw that mountain into *space."),
+('n24','ADAM',"Oh, and Mister Bell? He was sitting on its *shoulder the whole time. He says the view is *amazing."),
+('n25','ADAM',"Now, every night at nine, we all go outside and say *goodnight. And the sky is blue. My mom was so *wrong."),
+('n26','ADAM',"But last night, I looked up again. And behind him, there was a *bigger one."),
+('n27','ADAM',"And it was not holding *anything.")]
