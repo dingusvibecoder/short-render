@@ -1,4 +1,4 @@
 import {make} from '../story/engine';
 import tl from './timeline.json';
 import cuts from './cuts.json';
-export const StYawn = make(tl, cuts);
+export const StMoon = make(tl, cuts);
