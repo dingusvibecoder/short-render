@@ -6,7 +6,7 @@ jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: {fail-fast: false, matrix: {g: ["51 1401", "156", "248", "306", "391", "486", "591", "656", "741", "836", "901", "966", "1081", "1166", "1241", "1343"]}}
+    strategy: {fail-fast: false, matrix: {g: ["51 1188", "126 1246", "168", "226", "278", "336", "411", "506", "568", "626", "678", "736", "821", "916", "991", "1076"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +15,7 @@ jobs:
       - run: npx remotion browser ensure
       - run: |
           npx remotion bundle src/index.ts --out-dir b
-          for f in ${{ matrix.g }}; do npx remotion still b StClap out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
+          for f in ${{ matrix.g }}; do npx remotion still b StHiccup out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
       - id: k
         run: echo "k=$(echo '${{ matrix.g }}' | tr ' ' '-')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -30,4 +30,4 @@ jobs:
         with: {path: stills, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan shown-st-clap; git rm -rfq --cached .; git add -f stills; git commit -qm "st-clap"; git push -f origin shown-st-clap
+          git checkout --orphan shown-st-hiccup; git rm -rfq --cached .; git add -f stills; git commit -qm "st-hiccup"; git push -f origin shown-st-hiccup
