@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {Tank} from './tank/Full';
-export const Root: React.FC = () => <Composition id="Tank" component={Tank} width={1080} height={1920} fps={30} durationInFrames={910} />;
+import {ExGrease} from './ex-grease/Full';
+export const Root: React.FC = () => <Composition id="ExGrease" component={ExGrease} width={1080} height={1920} fps={30} durationInFrames={1176} />;
