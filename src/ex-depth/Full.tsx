@@ -1,2 +1,2 @@
 import {SCALE} from '../explain/Scale';
-export const ExZoom = SCALE.ExZoom.C;
+export const ExDepth = SCALE.ExDepth.C;
