@@ -6,7 +6,7 @@ jobs:
   part:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    strategy: {fail-fast: false, matrix: {g: ["0 880 1809", "50 895 1878", "102 924 1942", "155 967 2005", "189 1020 2062", "241 1083 2110", "288 1168 2174", "305 1245 2205", "388 1317 2257", "406 1374 2338", "502 1434 2402", "558 1481 2496", "620 1536 2554", "729 1607 2615", "770 1696 2656", "861 1774 2721"]}}
+    strategy: {fail-fast: false, matrix: {g: ["0 1128", "86 1247", "128 1292", "199 1345", "330 1508", "400 1512", "446", "539", "577", "615", "746", "820", "869", "935", "1020", "1073"]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -15,7 +15,7 @@ jobs:
       - run: npx remotion browser ensure
       - run: |
           npx remotion bundle src/index.ts --out-dir b
-          for f in ${{ matrix.g }}; do npx remotion still b LookUp out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
+          for f in ${{ matrix.g }}; do npx remotion still b BCar out/$(printf %05d $f).jpg --frame=$f --scale=0.33 --image-format=jpeg --gl=swangle --timeout=240000 || true; done
       - id: k
         run: echo "k=$(echo '${{ matrix.g }}' | tr ' ' '-')" >> $GITHUB_OUTPUT
       - uses: actions/upload-artifact@v4
@@ -30,4 +30,4 @@ jobs:
         with: {path: stills, merge-multiple: true}
       - run: |
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan shown-lookup; git rm -rfq --cached .; git add -f stills; git commit -qm "lookup"; git push -f origin shown-lookup
+          git checkout --orphan shown-b-car; git rm -rfq --cached .; git add -f stills; git commit -qm "b-car"; git push -f origin shown-b-car
