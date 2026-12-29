@@ -7,14 +7,14 @@ import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import tl from './timeline.json';
 
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-const cl = (x: number) => Math.max(0, Math.min(1, x));
-const ease = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
-const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k);
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+export const cl = (x: number) => Math.max(0, Math.min(1, x));
+export const ease = (x: number) => { x = cl(x); return x * x * (3 - 2 * x); };
+export const mix = (a: number[], b: number[], k: number) => a.map((v, i) => v + (b[i] - v) * k);
 
 // ---------- desert ----------
-const hash = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
-const noise = (x: number, y: number) => {
+export const hash = (x: number, y: number) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
+export const noise = (x: number, y: number) => {
   const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j);
   return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v;
 };
@@ -24,7 +24,7 @@ export const ground = (x: number, z: number) => {
   const d = Math.sin(x * 0.11 + noise(x * 0.04, z * 0.04) * 5 + z * 0.035);
   return far * flat * (Math.pow(1 - Math.abs(d), 2) * 4.2 + noise(x * 0.02, z * 0.02) * 5 - 2.6) + noise(x * 0.5, z * 0.5) * 0.05 - 0.025;
 };
-const tex = (n: number, f: (i: number, j: number) => number[], rep: number, srgb: boolean) => {
+export const tex = (n: number, f: (i: number, j: number) => number[], rep: number, srgb: boolean) => {
   const d = new Uint8Array(n * n * 4);
   for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) d.set([...f(i, j), 255], (j * n + i) * 4);
   const t = new THREE.DataTexture(d, n, n);
@@ -62,20 +62,20 @@ const Sky: React.FC<{sun: number[]}> = ({sun}) => {
 };
 
 // ---------- the person ----------
-type Pose = Record<string, number[]>;
+export type Pose = Record<string, number[]>;
 const HEAD = new THREE.Vector3();
 const CHILD: Record<string, string> = {spine_01: 'spine_02', spine_02: 'spine_03', spine_03: 'neck_01', neck_01: 'head'};
 for (const s of ['l', 'r']) Object.assign(CHILD, {['upperarm_' + s]: 'lowerarm_' + s, ['lowerarm_' + s]: 'hand_' + s, ['hand_' + s]: 'middle_01_' + s, ['thigh_' + s]: 'calf_' + s, ['calf_' + s]: 'foot_' + s, ['foot_' + s]: 'ball_' + s});
 const ORDER = ['spine_01', 'spine_02', 'spine_03', 'neck_01', 'upperarm_l', 'lowerarm_l', 'hand_l', 'upperarm_r', 'lowerarm_r', 'hand_r', 'thigh_l', 'calf_l', 'foot_l', 'thigh_r', 'calf_r', 'foot_r'];
 // directions are in the person's own space: +y up, +z forward, +x their left
-const STAND: Pose = {upperarm_l: [0.2, -1, 0], lowerarm_l: [0.1, -1, 0.14], hand_l: [0.05, -1, 0.1], upperarm_r: [-0.2, -1, 0], lowerarm_r: [-0.1, -1, 0.14], hand_r: [-0.05, -1, 0.1], thigh_l: [0.06, -1, 0.01], calf_l: [0.02, -1, -0.02], thigh_r: [-0.06, -1, 0.01], calf_r: [-0.02, -1, -0.02]};
-const walk = (t: number): Pose => {
+export const STAND: Pose = {upperarm_l: [0.2, -1, 0], lowerarm_l: [0.1, -1, 0.14], hand_l: [0.05, -1, 0.1], upperarm_r: [-0.2, -1, 0], lowerarm_r: [-0.1, -1, 0.14], hand_r: [-0.05, -1, 0.1], thigh_l: [0.06, -1, 0.01], calf_l: [0.02, -1, -0.02], thigh_r: [-0.06, -1, 0.01], calf_r: [-0.02, -1, -0.02]};
+export const walk = (t: number): Pose => {
   const a = Math.sin(t), c = Math.cos(t);
   return {...STAND, spine_02: [0, 1, 0.12], neck_01: [0, 1, 0.15],
     thigh_l: [0.05, -1, 0.45 * a], calf_l: [0.02, -1, 0.45 * a - 0.7 * cl(c)], thigh_r: [-0.05, -1, -0.45 * a], calf_r: [-0.02, -1, -0.45 * a - 0.7 * cl(-c)],
     upperarm_l: [0.2, -1, -0.35 * a], lowerarm_l: [0.1, -1, -0.35 * a + 0.3], upperarm_r: [-0.2, -1, 0.35 * a], lowerarm_r: [-0.1, -1, 0.35 * a + 0.3]};
 };
-const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw?: number; tilt?: number; headless?: boolean}> = ({gltf, pose, pos, yaw = 0, tilt = 0, headless}) => {
+export const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw?: number; tilt?: number; headless?: boolean}> = ({gltf, pose, pos, yaw = 0, tilt = 0, headless}) => {
   const rig = useMemo(() => {
     const o = skClone(gltf) as THREE.Group;
     const bones: Record<string, THREE.Object3D> = {};
@@ -83,7 +83,7 @@ const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw?: numb
       if (c.isBone) { bones[c.name] = c; c.userData.q = c.quaternion.clone(); }
       if (c.isMesh) {
         c.castShadow = true; c.receiveShadow = true; c.frustumCulled = false;
-        if (/short02/i.test(c.name)) { c.material = new THREE.MeshStandardMaterial({color: '#ffffff', map: tex(128, (i, j) => { const g = hash(i, j >> 3) * 34; return [34 + g, 23 + g * 0.8, 15 + g * 0.6]; }, 3, true), roughness: 0.65, side: THREE.DoubleSide}); return; }
+        if (/short0/i.test(c.name)) { const old = c.material as THREE.MeshStandardMaterial; c.material = new THREE.MeshStandardMaterial({map: old.map, color: '#b09080', alphaTest: 0.45, roughness: 0.7, side: THREE.DoubleSide}); return; }
         const m = c.material as THREE.MeshStandardMaterial;
         if (/short|eyebrow|eyelash/i.test(c.name + m.name)) { m.transparent = false; m.alphaTest = 0.3; m.side = THREE.DoubleSide; }
         else { m.transparent = false; m.depthWrite = true; if (/casualsuit/i.test(c.name)) m.side = THREE.DoubleSide; }
@@ -111,21 +111,21 @@ const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw?: numb
   return <primitive object={o} />;
 };
 
-const Cam: React.FC<{p: number[]; t: number[]; fov: number; pov?: boolean}> = ({p: at, t, fov, pov}) => {
+export const Cam: React.FC<{p: number[]; t: number[]; fov: number; pov?: boolean}> = ({p: at, t, fov, pov}) => {
   const p = pov ? [HEAD.x + at[0], HEAD.y + at[1], HEAD.z + at[2]] : at;
   const cam = useThree(s => s.camera) as THREE.PerspectiveCamera;
   cam.position.set(p[0], p[1], p[2]); cam.up.set(0, 1, 0); cam.fov = fov; cam.near = 0.03; cam.far = 900; cam.updateProjectionMatrix(); cam.lookAt(t[0], t[1], t[2]);
   return null;
 };
 
-const Phone: React.FC<{p: number[]; r: number[]}> = ({p, r}) => {
+export const Phone: React.FC<{p: number[]; r: number[]; bat?: string}> = ({p, r, bat = '9%'}) => {
   const map = useMemo(() => {
     const c = document.createElement('canvas'); c.width = 360; c.height = 740; const x = c.getContext('2d')!;
     const g = x.createLinearGradient(0, 0, 0, 740); g.addColorStop(0, '#1b2b4a'); g.addColorStop(1, '#0a0f1c'); x.fillStyle = g; x.fillRect(0, 0, 360, 740);
     x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = 'bold 110px Arial'; x.fillText('12:47', 180, 190);
     x.font = 'bold 40px Arial'; x.fillText('No Service', 180, 300);
     x.strokeStyle = '#ff4d4d'; x.lineWidth = 10; x.strokeRect(75, 390, 190, 90); x.fillStyle = '#ff4d4d'; x.fillRect(270, 415, 16, 40); x.fillRect(86, 401, 20, 68);
-    x.font = 'bold 90px Arial'; x.fillText('9%', 180, 590);
+    x.font = 'bold 90px Arial'; x.fillText(bat, 180, 590);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }, []);
   return (
@@ -150,6 +150,9 @@ const shot = (g: THREE.Group, line: number, k: number, f: number): Shot => {
   if (line === 6 && k > 0.5) return {p: [1.0 - k * 0.3, 1.68, 0.85], t: [0, 1.66, 0], fov: 34, sun: [0.75, 0.5, 0.1], heat: 1.6, el: P({...STAND, neck_01: [0, 1, 0.3], spine_02: [0, 1, 0.14]}, [0, breathe * 1.5, 0], 0.15)};
   if (line === 7 && k < 0.3) return {p: [0.25, 1.7, 1.15 - k], t: [0, 1.7, 0], fov: 32, heat: 1, el: P({...STAND, neck_01: [0, 1, 0.12]}, [0, breathe * 0.3, 0])};
   if (line === 9 && k < 0.45) { const a = 0.6 + k * 2; return {p: [Math.sin(a) * 4.5, 1.1, Math.cos(a) * 4.5], t: [0, 1.0, 0], fov: 46, sun: [-0.6, 0.16, -0.5], el: P({...STAND, neck_01: [Math.sin(sec * 2) * 0.35, 1, 0.1]})}; }
+  if (line === 1 && k > 0.62) return {p: [-1.3, 1.5, 1.9 - (k - 0.62)], t: [0, 1.5, 0], fov: 40, el: P({...STAND, neck_01: [Math.sin(sec * 3) * 0.5, 1, 0.05]})};
+  if (line === 5 && k > 0.6) return {p: [0.35, 1.72, 1.05 - (k - 0.6) * 0.5], t: [0, 1.6, 0], fov: 36, el: P({...STAND, upperarm_r: [-0.2, -0.85, 0.5], lowerarm_r: [0.42, 0.12, 1], hand_r: [0.35, 0.7, 0.45], neck_01: [0, 0.8, 0.55]}, [0, breathe, 0])};
+  if (line === 8 && k > 0.3 && k < 0.55) { const z = k / 0.55 * 9; return {p: [0.35, 0.25, z + 2.6], t: [0, 0.6, z], fov: 50, el: P(walk(sec * 8), [0, ground(0, z), z])}; }
   if (line === 0) { // eyes open: the sky, then your own legs
     const a = 1 - ease((k - 0.4) / 0.35); // your own legs first, then the empty horizon
     return {pov: true, p: [0, 0.09, 0.07], t: mix([0.1, 1.5, 4], [0, -0.1, 0.75], a), fov: 74, el: P(sit, sitAt, 0, 0, true), };
@@ -179,14 +182,17 @@ const shot = (g: THREE.Group, line: number, k: number, f: number): Shot => {
 };
 
 const Mirage: React.FC<{f: number}> = ({f}) => (
-  <group position={[-2, 0.05, 34]}>
-    <mesh rotation-x={-Math.PI / 2} scale={[8, 13, 1]}><circleGeometry args={[1, 64]} /><meshBasicMaterial color="#8fc1e0" transparent opacity={0.8} /></mesh>
-    {Array.from({length: 26}, (_, i) => (
-      <mesh key={i} rotation-x={-Math.PI / 2} position={[(hash(i, 1) - 0.5) * 11 + Math.sin(f * 0.18 + i) * 0.5, 0.03, (i / 26 - 0.5) * 22]} scale={[1.2 + hash(i, 2) * 2.6, 0.12 + 0.1 * Math.sin(f * 0.3 + i * 2), 1]}>
-        <circleGeometry args={[1, 24]} /><meshBasicMaterial color={i % 3 ? '#eaf6ff' : '#d9a97a'} transparent opacity={0.55} />
-      </mesh>
-    ))}
-  </group>
+  <mesh rotation-x={-Math.PI / 2} position={[-2, 0.09, 33]}>
+    <planeGeometry args={[22, 30, 1, 1]} />
+    <shaderMaterial transparent depthWrite={false} uniforms={{t: {value: f / 30}}} key={f}
+      vertexShader="varying vec2 u; void main(){u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}"
+      fragmentShader={`uniform float t; varying vec2 u; void main(){ vec2 p=(u-.5)*2.;
+        float w=sin(p.y*38.+t*5.+sin(p.x*9.+t*2.))*.5+sin(p.y*91.-t*7.)*.3+sin(p.x*23.+p.y*17.+t*3.)*.2;
+        float r=length(p*vec2(1.,1.1))+.16*sin(p.x*13.+t)*sin(p.y*9.-t*1.7)+.07*w;
+        float a=smoothstep(1.,.45,r)*(.62+.38*smoothstep(-.2,.6,w));
+        vec3 c=mix(vec3(.30,.52,.74),vec3(.90,.95,.98),smoothstep(.1,.85,w)); c=mix(c,vec3(.55,.40,.28),smoothstep(.45,.9,-w)*.7);
+        gl_FragColor=vec4(c,a*.95); }`} />
+  </mesh>
 );
 // ---------- video ----------
 const CHUNKS = (() => {
@@ -210,6 +216,7 @@ export const Sahara: React.FC = () => {
   const from = i === 0 ? 0 : L[i].at - 3, to = i + 1 < L.length ? L[i + 1].at - 3 : tl.total;
   const k = cl((frame - from) / (to - from));
   const s = gltf ? shot(gltf, i, k, frame) : null;
+  if (s && !s.pov) { s.p = [s.p[0] + Math.sin(frame * 0.09) * 0.012, s.p[1] + Math.sin(frame * 0.13) * 0.008, s.p[2]]; }
   const sun = s?.sun ?? [0.5, 0.55, 0.35];
   const cap = [...CHUNKS].reverse().find(c => frame >= c.at - 1);
   return (
