@@ -86,7 +86,7 @@ const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw?: numb
         if (/short02/i.test(c.name)) { c.material = new THREE.MeshStandardMaterial({color: '#ffffff', map: tex(128, (i, j) => { const g = hash(i, j >> 3) * 34; return [34 + g, 23 + g * 0.8, 15 + g * 0.6]; }, 3, true), roughness: 0.65, side: THREE.DoubleSide}); return; }
         const m = c.material as THREE.MeshStandardMaterial;
         if (/short|eyebrow|eyelash/i.test(c.name + m.name)) { m.transparent = false; m.alphaTest = 0.3; m.side = THREE.DoubleSide; }
-        else { m.transparent = false; m.depthWrite = true; }
+        else { m.transparent = false; m.depthWrite = true; if (/casualsuit/i.test(c.name)) m.side = THREE.DoubleSide; }
         m.roughness = /low-poly|eye/i.test(c.name) ? 0.2 : 0.75; m.metalness = 0;
       }
     });
@@ -152,7 +152,7 @@ const shot = (g: THREE.Group, line: number, k: number, f: number): Shot => {
   if (line === 9 && k < 0.45) { const a = 0.6 + k * 2; return {p: [Math.sin(a) * 4.5, 1.1, Math.cos(a) * 4.5], t: [0, 1.0, 0], fov: 46, sun: [-0.6, 0.16, -0.5], el: P({...STAND, neck_01: [Math.sin(sec * 2) * 0.35, 1, 0.1]})}; }
   if (line === 0) { // eyes open: the sky, then your own legs
     const a = 1 - ease((k - 0.4) / 0.35); // your own legs first, then the empty horizon
-    return {pov: true, p: [0, 0.09, 0.07], t: mix([0.1, 1.5, 4], [0, -0.1, 0.75], a), fov: 74, el: P(sit, sitAt, 0, 0, true), fade: 0.8 * (1 - ease(k / 0.05))};
+    return {pov: true, p: [0, 0.09, 0.07], t: mix([0.1, 1.5, 4], [0, -0.1, 0.75], a), fov: 74, el: P(sit, sitAt, 0, 0, true), };
   }
   if (line === 1) { // pull up: tiny person, endless dunes
     const a = ease(k);
