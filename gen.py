@@ -4,11 +4,11 @@ from faster_whisper import WhisperModel
 from chatterbox.tts import ChatterboxTTS
 i,K=map(int,sys.argv[1:3]); torch.set_num_threads(os.cpu_count())
 jobs=[(s,a,w,t) for s,L in S.items() for a,w,t in L]+[(s,a,'N2',t) for s,L in S.items() for a,w,t in L if w=='N']
-jobs=[j for j in jobs if j[0] in ('st-ocean','st-antarctica')][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
+jobs=[j for j in jobs if j[0] in set(['st-hnight1', 'st-hnight2', 'st-hnight3', 'st-rnap', 'st-rshadow', 'st-rsneeze', 'st-rspoon', 'st-rstairs'])] in ('st-ocean','st-antarctica')][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
 norm=lambda x:re.sub(r'[^a-z0-9 ]','',x.lower())
 for s,a,w,t in jobs:
     ref,ex,cfg=WHO[w]; x=t.replace('*','').replace('G P S','GPS'); 
-    for k in range(4):
+    for k in range(2):
         n=f'vox/{s}-{a}-{w}-{k}'; torch.manual_seed(100*k+7)
         try: y=M.generate(x,audio_prompt_path=f'ref/{ref}.wav' if ref else None,exaggeration=ex+(.12*(k-1)),cfg_weight=cfg,temperature=.75)
         except Exception as e: print('ERR',n,e,flush=True); continue
