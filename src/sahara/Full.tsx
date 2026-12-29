@@ -6,6 +6,10 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';
 import {clone as skClone} from 'three/examples/jsm/utils/SkeletonUtils.js';
 import tl from './timeline.json';
+import {Fx, faceFor, recut} from '../common/fx';
+
+// what the man's face and body are doing right now; set by the episode before the scene draws
+export const FEEL: {face: Record<string, number>; body: string} = {face: {}, body: ''};
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export const cl = (x: number) => Math.max(0, Math.min(1, x));
@@ -93,6 +97,8 @@ export const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw
     return {o, bones};
   }, [gltf]);
   const {o, bones} = rig;
+  const fr = useCurrentFrame();
+  o.traverse((c: any) => { if (c.morphTargetDictionary) for (const n of Object.keys(c.morphTargetDictionary)) c.morphTargetInfluences[c.morphTargetDictionary[n]] = n === 'blink' && fr % 83 < 4 ? 1 : (FEEL.face[n] ?? 0); });
   o.position.set(0, 0, 0); o.rotation.set(0, 0, 0);
   for (const b of Object.values(bones)) b.quaternion.copy(b.userData.q);
   o.updateMatrixWorld(true);
@@ -108,7 +114,13 @@ export const Person: React.FC<{gltf: THREE.Group; pose: Pose; pos: number[]; yaw
   }
   bones.head.scale.setScalar(headless ? 0.001 : 1);
   o.rotation.order = 'YXZ'; o.rotation.set(tilt, yaw, 0); o.position.set(pos[0], pos[1], pos[2]); o.updateMatrixWorld(true); bones.head.getWorldPosition(HEAD);
-  return <primitive object={o} />;
+  return (
+    <>
+      <primitive object={o} />
+      {FEEL.body === 'sweat' && !headless && [0, 1, 2, 3].map(i => { const t = (fr / 34 + i / 4) % 1; return <mesh key={i} position={[HEAD.x + (i % 2 ? 0.052 : -0.052) * (1 - i * 0.12), HEAD.y + 0.085 - t * 0.14, HEAD.z + 0.092]} scale={[1, 1.7, 0.7]}><sphereGeometry args={[0.0045, 8, 6]} /><meshStandardMaterial color="#cfeaff" roughness={0.05} metalness={0.3} /></mesh>; })}
+      {FEEL.body === 'breath' && !headless && Array.from({length: 9}, (_, i) => { const t = ((fr + i * 2) % 40) / 40; return <mesh key={i} position={[HEAD.x + Math.sin(i * 7) * 0.03 * t * 3, HEAD.y - 0.02 + t * 0.05, HEAD.z + 0.15 + t * 0.3]}><sphereGeometry args={[0.012 + t * 0.05, 8, 6]} /><meshBasicMaterial color="#fff" transparent opacity={0.26 * (1 - t)} depthWrite={false} /></mesh>; })}
+    </>
+  );
 };
 
 export const Cam: React.FC<{p: number[]; t: number[]; fov: number; pov?: boolean}> = ({p: at, t, fov, pov}) => {
@@ -205,6 +217,7 @@ const CHUNKS = (() => {
   return out;
 })();
 
+const ACT = [["wide", "", ""], ["fear", "speed", ""], ["squint", "x", ""], ["pain", "alarm", "sweat"], ["squint", "", ""], ["sad", "alarm", ""], ["pain", "tag:50°C", "sweat"], ["gasp", "speed", "sweat"], ["fear", "", "sweat"], ["sad", "", "sweat"]];
 export const Sahara: React.FC = () => {
   const frame = useCurrentFrame();
   const [gltf, setGltf] = useState<THREE.Group | null>(null);
@@ -214,7 +227,9 @@ export const Sahara: React.FC = () => {
   let i = 0; for (let j = 0; j < L.length; j++) if (frame >= L[j].at - 3) i = j;
   const from = i === 0 ? 0 : L[i].at - 3, to = i + 1 < L.length ? L[i + 1].at - 3 : tl.total;
   const k = cl((frame - from) / (to - from));
+  FEEL.face = faceFor(ACT[i][0], frame - from); FEEL.body = ACT[i][2];
   const s = gltf ? shot(gltf, i, k, frame) : null;
+  if (s) recut(s, frame - from);
   if (s && !s.pov) { s.p = [s.p[0] + Math.sin(frame * 0.09) * 0.012, s.p[1] + Math.sin(frame * 0.13) * 0.008, s.p[2]]; }
   const sun = s?.sun ?? [0.5, 0.55, 0.35];
   const cap = [...CHUNKS].reverse().find(c => frame >= c.at - 1);
@@ -222,7 +237,7 @@ export const Sahara: React.FC = () => {
     <AbsoluteFill style={{background: '#000'}}>
       <AbsoluteFill style={{filter: 'contrast(1.06) saturate(1.08)'}}>
         {s && (
-          <ThreeCanvas width={1080} height={1920} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping}}>
+          <ThreeCanvas width={1080} height={1920} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.18}}>
             <fog attach="fog" args={['#d3a878', 35, 230]} />
             <Sky sun={sun} />
             <hemisphereLight args={['#bcd4ff', '#c58a52', 0.85]} />
@@ -247,6 +262,7 @@ export const Sahara: React.FC = () => {
       )}
       {s?.rew && <div style={{position: 'absolute', top: 210, left: 80, font: 'bold 110px monospace', color: '#fff', textShadow: '0 0 20px #000'}}>◀◀ REW</div>}
       {s?.rew && <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 4px, transparent 4px 14px)', transform: `translateY(${(frame * 37) % 14}px)`}} />}
+      <Fx kind={ACT[i][1]} t={frame - from} />
       {cap && <div style={{position: 'absolute', top: 1395, width: '100%', textAlign: 'center', font: 'bold 58px Verdana, "DejaVu Sans", sans-serif', color: '#fff', textShadow: '0 3px 8px rgba(0,0,0,.9), 0 0 3px #000'}}>{cap.text}</div>}
       {s?.fade ? <AbsoluteFill style={{background: `rgba(0,0,0,${s.fade})`}} /> : null}
       <Audio src={staticFile('sahara.wav')} />
