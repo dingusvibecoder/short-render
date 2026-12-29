@@ -145,7 +145,7 @@ const shot = (g: THREE.Group, line: number, k: number, f: number): Shot => {
   const sit: Pose = {...STAND, spine_01: [0, 1, -0.45], spine_02: [0, 1, -0.3], spine_03: [0, 1, -0.1], neck_01: [0, 1, 0.3], thigh_l: [0.14, -0.06, 1], calf_l: [0.05, -0.12, 1], foot_l: [0.2, 0.7, 0.6], thigh_r: [-0.16, 0.35, 1], calf_r: [-0.04, -0.55, 0.8], foot_r: [-0.1, -0.1, 1], upperarm_l: [0.45, -1, -0.45], lowerarm_l: [0.1, -1, -0.15], upperarm_r: [-0.45, -1, -0.45], lowerarm_r: [-0.1, -1, -0.15]};
   const sitAt = [0, -0.84, 0];
   if (line === 2 && k > 0.55) return {p: [-0.5, 1.72, 0.85 - k * 0.15], t: [0.12, 1.66, 0], fov: 34, el: P({...STAND, neck_01: [Math.sin(sec * 1.6) * 0.18, 1, 0.08]}, [0.12, breathe * 0.3, 0], 0.15)};
-  if (line === 3 && k > 0.5) return {pov: true, p: [0, 0.1, 0.09], t: [0, 0, 0.45], fov: 62, heat: 1, el: P({...STAND, neck_01: [0, 0.8, 0.5]}, [Math.sin(sec * 7) * 0.02, 0, 0], 0, 0, true)};
+  if (line === 3 && k > 0.5) return {p: [-0.55, 0.16, 0.5 - (k - 0.5) * 0.2], t: [-0.08, 0.09, 0.02], fov: 40, heat: 1.6, el: P({...STAND, thigh_r: [-0.06, -1, 0.3 * Math.abs(Math.sin(sec * 7))], calf_r: [-0.02, -1, -0.45 * Math.abs(Math.sin(sec * 7))]})};
   if (line === 4 && k > 0.55) return {p: [2.1 - k * 0.6, 0.22, 2.9], t: [0, 0.55, 0], fov: 52, el: P({...STAND, neck_01: [Math.sin(sec * 3) * 0.5, 0.9, 0.3]})};
   if (line === 6 && k > 0.5) return {p: [1.0 - k * 0.3, 1.68, 0.85], t: [0, 1.66, 0], fov: 34, sun: [0.75, 0.5, 0.1], heat: 1.6, el: P({...STAND, neck_01: [0, 1, 0.3], spine_02: [0, 1, 0.14]}, [0, breathe * 1.5, 0], 0.15)};
   if (line === 7 && k < 0.3) return {p: [0.25, 1.7, 1.15 - k], t: [0, 1.7, 0], fov: 32, heat: 1, el: P({...STAND, neck_01: [0, 1, 0.12]}, [0, breathe * 0.3, 0])};
