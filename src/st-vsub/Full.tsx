@@ -1,4 +1,4 @@
 import {make} from '../story/engine';
 import tl from './timeline.json';
 import cuts from './cuts.json';
-export const StVtank = make(tl, cuts, true);
+export const StVsub = make(tl, cuts, true);
