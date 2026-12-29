@@ -223,10 +223,10 @@ export const Amazon: React.FC = () => {
         {s && (
           <ThreeCanvas width={1080} height={1920} shadows={{type: THREE.PCFShadowMap}} gl={{antialias: true, toneMapping: THREE.ACESFilmicToneMapping}}>
             <color attach="background" args={[n ? '#050b12' : '#a9c7a0']} />
-            <fog attach="fog" args={[n ? '#08131c' : '#7fa184', n ? 3 : 14, n ? 24 : 85]} />
-            <hemisphereLight args={[n ? '#41627f' : '#e4f4d8', n ? '#0b1210' : '#8a9a4a', n ? 1.5 : 1.9]} />
-            <directionalLight position={[6, 18, 9]} intensity={n ? 0.55 : 2.6} color={n ? '#9fc0ee' : '#fff0c8'} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-bias={-0.0004} shadow-normalBias={0.02} />
-            <directionalLight position={[-3, 3, 6]} intensity={n ? 0.35 : 0.8} color={n ? '#7fa0d0' : '#dce8ff'} />
+            <fog attach="fog" args={[n ? '#08131c' : '#7fa184', n ? 5 : 14, n ? 34 : 85]} />
+            <hemisphereLight args={[n ? '#41627f' : '#e4f4d8', n ? '#0b1210' : '#8a9a4a', n ? 4 : 1.9]} />
+            <directionalLight position={[6, 18, 9]} intensity={n ? 1.7 : 2.6} color={n ? '#9fc0ee' : '#fff0c8'} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-9} shadow-camera-right={9} shadow-camera-top={9} shadow-camera-bottom={-9} shadow-bias={-0.0004} shadow-normalBias={0.02} />
+            <directionalLight position={[-3, 3, 6]} intensity={n ? 1.3 : 0.8} color={n ? '#7fa0d0' : '#dce8ff'} />
             <Jungle />
             {s.el}
             <Cam p={s.p} t={s.t} fov={s.fov} pov={s.pov} />
