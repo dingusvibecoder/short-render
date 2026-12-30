@@ -1,0 +1,6 @@
+len 25.233000
+1080,1920,757
+    I:         -14.2 LUFS
+    Peak:       -1.1 dBFS
+final/phone.mp4 5505211
+final/upload.mp4 9226175
