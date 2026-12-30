@@ -1,4 +1,4 @@
 import React from 'react';
 import {Composition} from 'remotion';
-import {StCcat} from './st-ccat/Full';
-export const Root: React.FC = () => <Composition id="StCcat" component={StCcat} width={1080} height={1920} fps={30} durationInFrames={937} />;
+import {StVambul} from './st-vambul/Full';
+export const Root: React.FC = () => <Composition id="StVambul" component={StVambul} width={1080} height={1920} fps={30} durationInFrames={930} />;
