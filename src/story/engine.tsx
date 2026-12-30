@@ -132,7 +132,7 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
     if (!words && Math.floor((f - a) / 48) % 2 === 1) { const k = kind === 'close' ? 0.88 : 0.72, an = Math.floor((f - a) / 48) % 4 === 1 ? 0.22 : -0.22, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + (vx * Math.cos(an) + vz * Math.sin(an)) * k; cam[2] = look[2] + (-vx * Math.sin(an) + vz * Math.cos(an)) * k; cam[1] = look[1] + (cam[1] - look[1]) * k; }
     if (toon) { const z = 1 - 0.22 * Math.exp(-Math.max(0, f - a) / 3) - (e - 0.5) * 0.06; for (const n of [0, 1, 2]) cam[n] = look[n] + (cam[n] - look[n]) * z; }
     const hitcut = /boom|thud|thunder|scare/.test(c.sfx ?? '') || c.fx === 'quake', n = Math.round(a / 7);
-    if (kind === 'close' && !words) for (const k of [0, 1, 2]) cam[k] = look[k] + (cam[k] - look[k]) * 1.18; // less face in the lens
+    if (kind === 'close' && !words) for (const k of [0, 1, 2]) cam[k] = look[k] + (cam[k] - look[k]) * 1.36; // less face in the lens
     if (!words && kind !== 'close' && n % 3 === 1) { cam[1] = Math.max(0.35, cam[1] * 0.45); look[1] += 0.2; } // low hero angle
     if (!words && n % 3 === 2) { const an = n % 2 ? 0.42 : -0.42, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + vx * Math.cos(an) + vz * Math.sin(an); cam[2] = look[2] - vx * Math.sin(an) + vz * Math.cos(an); } // side angle
     const open = a === 0 ? Math.max(0, 1 - f / 22) : 0;
