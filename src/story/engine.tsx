@@ -154,6 +154,8 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
     const c = C[i], a = AT[i], b = AT[i + 1] ?? T.total, q = PH.find((x) => f >= x.a - 1 && f < x.b), k = q ? 0.86 + 0.14 * sm(q.a - 1, q.a + 3, f) : 1;
     return <AbsoluteFill style={{background: '#000'}}><Scene key={i} c={c} a={a} b={b} />
       <Fx kind={c.fx === 'quake' ? 'speed' : c.fx === 'red' ? 'alarm' : c.fx === 'flash' ? 'speed' : undefined} t={f - a} />
+      {(/boom|thud|thunder|scare/.test(c.sfx ?? '') || c.fx === 'quake') && f - a < 10 && <AbsoluteFill><svg viewBox="0 0 1080 1920"><circle cx="540" cy="900" r={80 + (f - a) * 130} fill="none" stroke="#fff" strokeWidth={50 - (f - a) * 5} opacity={1 - (f - a) / 10} /></svg></AbsoluteFill>}
+      {f > T.total - 96 && <AbsoluteFill><svg viewBox="0 0 1080 1920">{Array.from({length: 70}, (_, n) => { const u = f - (T.total - 96), x = (n * 397) % 1080, y = -60 - ((n * 211) % 700) + u * (11 + (n % 7) * 2); return <rect key={n} x={x + Math.sin((u + n * 9) / 9) * 40} y={y} width="18" height="30" rx="4" fill={['#ffe03a', '#ff5a5a', '#5affb0', '#5ab4ff', '#ff8ae0'][n % 5]} transform={`rotate(${u * 9 + n * 40} ${x} ${y})`} />; })}</svg></AbsoluteFill>}
       {c.fx === 'flash' && <AbsoluteFill style={{background: '#fff', opacity: 1 - sm(a, a + 8, f)}} />}
       {(c.fx === 'red' || c.fx === 'scare') && <AbsoluteFill style={{background: 'radial-gradient(circle, transparent 45%, rgba(150,0,0,.6))'}} />}
       {c.fx === 'dark' && <AbsoluteFill style={{background: '#000', opacity: sm(b - 14, b - 4, f)}} />}
