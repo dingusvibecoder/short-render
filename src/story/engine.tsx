@@ -96,7 +96,7 @@ const PropV: React.FC<{q: Prop; f: number; t: number; toon?: boolean}> = ({q, f,
     case 'moon': return <Ball p={[0, 0, 0]} a={1} c="#e8ecff" i={3} />;
     case 'megaphone': return <group rotation={[P / 2 - 0.15, 0, 0]}><mesh><cylinderGeometry args={[0.3, 0.09, 0.6, 24, 1, true]} /><meshStandardMaterial color="#e8432a" side={THREE.DoubleSide} /></mesh></group>;
     case 'tape': return <Bx k="cloth" c="#f0c820" s={[3.4, 0.14, 0.03]} p={[0, 0, 0]} />;
-    case 'light': return <pointLight intensity={(q.n ?? 40) * (c === '#ff0000' ? 0.6 + 0.4 * Math.sin(f * 0.5) : 1)} color={c ?? '#ffd0a0'} />;
+    case 'light': return <pointLight intensity={(q.n ?? 14) * (c === '#ff0000' ? 0.6 + 0.4 * Math.sin(f * 0.5) : 1)} color={c ?? '#ffd0a0'} />;
     default: return null;
   } };
   return <group position={pos} rotation={[0, q.ry ?? 0, 0]} scale={q.s ?? 1}>{inner()}</group>;
@@ -136,13 +136,16 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
     return <Shot air={toon && out && air === 'haze' ? 'blue' : air} roll={toon ? Math.sin(a * 7.3) * 0.035 : 0} cam={cam} look={look} fov={base[2]} fog={!out ? [25, 70] : [14, 70]} g={{dof: 0}}>
       {out ? <>{toon ? <T2.Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.25 : 0} /> : <Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.4 : 0} />}{c.set === 'night' && <><pointLight position={[1, 3.6, 3]} intensity={45} color="#ffd0a0" /><pointLight position={[-3, 3, -3]} intensity={30} color="#80a0ff" /></>}</> : <Room k={c.set} wall={c.wall} />}
       {(c.who ?? []).map((w, i) => {
-        const G = toon ? TCAST[w.c] ?? T2.Folk : CAST[w.c] ?? Folk, m = w.to ? sm(0, 0.85, t) : 0, x0 = mix(w.x ?? 0, w.to?.[0] ?? 0, m), x = toon && kind !== 'wide' ? Math.max(-1.15, Math.min(1.15, x0)) : toon ? x0 * 0.8 : x0, z = mix(w.z ?? 0, w.to?.[1] ?? 0, m);
+        // characters step to the other side of a standing sign so they never hide the words
+        const sg = text.find((p) => p.k !== 'board' && Math.abs(p.p?.[0] ?? 0) > 0.3), side = sg ? Math.sign(sg.p![0]) : 0;
+        const edge = side ? Math.max(...(c.who ?? []).map((o) => side * (o.x ?? 0))) : 0;
+        const G = toon ? TCAST[w.c] ?? T2.Folk : CAST[w.c] ?? Folk, m = w.to ? sm(0, 0.85, t) : 0, x0 = mix(w.x ?? 0, w.to?.[0] ?? 0, m), x = toon && kind !== 'wide' ? Math.max(-1.15, Math.min(1.15, x0)) : toon ? x0 * 0.8 : x0, xx = side ? side * Math.max(-1.3, -0.55 - (edge - side * x0) * 0.45) : x, z = mix(w.z ?? 0, w.to?.[1] ?? 0, m);
         const talking = say && (say.who === (w.says ?? w.c.toUpperCase()));
         const act = acts(w.act ?? 'idle', f + i * 11), lie = w.act === 'sleep';
-        return <G key={i} i={i + 2} {...act} p={[x, w.y ?? (lie ? 0.85 : w.act === 'sit' ? -0.35 : 0), z]} ry={w.ry ?? 0} s={w.s ?? 1} nod={w.nod ?? 0} {...(w.hat ? {hat: w.hat} : {})} {...(w.hatR ? {hatR: w.hatR} : {})} face={{mood: w.mood ?? 'calm', py: w.py ?? 0, px: w.px ?? 0, blink: blinkAt(f, i), ...(talking ? {mouth: say!.m?.[f - say!.at] ?? 0} : {})}} />;
+        return <G key={i} i={i + 2} {...act} p={[xx, w.y ?? (lie ? 0.85 : w.act === 'sit' ? -0.35 : 0), z]} ry={w.ry ?? 0} s={w.s ?? 1} nod={w.nod ?? 0} {...(w.hat ? {hat: w.hat} : {})} {...(w.hatR ? {hatR: w.hatR} : {})} face={{mood: w.mood ?? 'calm', py: w.py ?? 0, px: w.px ?? 0, blink: blinkAt(f, i), ...(talking ? {mouth: say!.m?.[f - say!.at] ?? 0} : {})}} />;
       })}
       {c.crowd ? [...Array(c.crowd)].map((_, i) => { const s = i % 2 ? 1 : -1; const F2 = toon ? T2.Folk : Folk; return <F2 key={'c' + i} i={i + 1} p={[s * (1.6 + hash(i, 3) * 1.4), 0, -0.8 - Math.floor(i / 2) * 1.3]} ry={-s * 0.3} face={{mood: c.fx === 'scare' ? 'scared' : 'calm', blink: blinkAt(f, i)}} />; }) : null}
-      {(c.props ?? []).map((p, i) => <PropV key={i} q={['sign', 'poster', 'board', 'screen'].includes(p.k) && p.p ? {...p, p: [Math.max(-1, Math.min(1, p.p[0])), p.p[1], p.p[2]] as V3} : p} f={f} t={t} toon={toon} />)}
+      {(c.props ?? []).map((p, i) => <PropV key={i} q={['sign', 'poster', 'board', 'screen'].includes(p.k) && p.p ? {...p, p: [Math.max(-0.85, Math.min(0.85, p.p[0])), p.p[1], p.p[2]] as V3} : p} f={f} t={t} toon={toon} />)}
     </Shot>;
   };
   const PH = T.lines.flatMap((l) => { const o: {a: number; b: number; w: [string, number][]}[] = []; let c: [string, number][] = []; const push = () => { if (c.length) o.push({a: c[0][1], b: 0, w: c}); c = []; }; l.words.forEach((w) => { c.push(w); if (/[.,?!]$/.test(w[0]) || c.length >= 4 || c.map((q) => q[0]).join(' ').length > 17) push(); }); push(); o.forEach((q, i) => (q.b = o[i + 1]?.a ?? l.at + l.dur + 6)); return o; });
