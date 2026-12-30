@@ -1,31 +1,16 @@
 name: larp
 on: {push: {branches: ['job-larp','job-larp-*']}}
-permissions: {contents: write}
+permissions: {contents: write, actions: read}
 concurrency: {group: '${{ github.ref }}', cancel-in-progress: true}
 jobs:
-  voice:
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: |
-          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
-          pip install -q chatterbox-tts faster-whisper "setuptools<80"
-          which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -qq ffmpeg > /dev/null; }
-          python voice.py
-      - uses: actions/upload-artifact@v4
-        with: {name: voice, path: "timeline.json\nvoice.wav", retention-days: 1}
   render:
-    needs: voice
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    strategy: {fail-fast: false, matrix: {i: [13]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: voice}
+        with: {name: voice, run-id: 52849448643, github-token: '${{ github.token }}'}
       - run: |
           for t in 1 2 3 4 5; do sudo apt-get update -qq && sudo apt-get install -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 > /dev/null && break; sleep 30; done
           F=$(curl -s https://download.blender.org/release/Blender5.3/ | grep -oE 'blender-5\.3[.0-9]*-linux-x64\.tar\.xz' | sort -V | tail -1)
@@ -39,7 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: voice}
+        with: {name: voice, run-id: 52849448643, github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'f*', path: frames, merge-multiple: true, run-id: 52849448643, github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'f*', path: frames, merge-multiple: true}
       - run: sudo apt-get update -qq; sudo apt-get install -qq ffmpeg fonts-liberation > /dev/null; pip install -q numpy; mkdir final; python3 finish.py
