@@ -1,4 +1,4 @@
 import {make} from '../story/engine';
 import tl from './timeline.json';
 import cuts from './cuts.json';
-export const StCwifi = make(tl, cuts, true);
+export const StCcat = make(tl, cuts, true);
