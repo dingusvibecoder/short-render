@@ -1,4 +1,4 @@
 import {make} from '../story/engine';
 import tl from './timeline.json';
 import cuts from './cuts.json';
-export const StCphoto = make(tl, cuts, true);
+export const StVrocket = make(tl, cuts, true);
