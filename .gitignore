@@ -1,0 +1,7 @@
+frames
+*.wav
+!ref/*.wav
+final
+__pycache__
+timeline.json
+*.png
