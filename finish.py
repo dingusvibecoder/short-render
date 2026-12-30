@@ -53,12 +53,22 @@ Style: c,Liberation Sans,78,&H00FFFFFF,&H00101010,&H80000000,1,6,2,2,80,80,470
 [Events]
 Format: Layer, Start, End, Style, Text
 """
+# captions use the written script (the recogniser only supplies the timing), and never overlap
+from script import LINES
+text={k:t for k,_,_,t in LINES}
+ev=[]
 for l in T['lines']:
+    words=text[l['id']].replace('nine hundred and ninety seven dollars','$997').replace('nine million','9 million').replace('four A M','4 AM').split()
+    h=l['words'] or [['',l['start'],l['start']+l['dur']]]
+    at=lambda q: h[min(len(h)-1,int(q*len(h)))][1]+0 if q<1 else h[-1][2]
     g=[]
-    for j,(wd,a,b) in enumerate(l['words']):
-        g.append((wd,a,b))
-        if len(g)>=3 or wd[-1] in '.?!,' or j==len(l['words'])-1:
-            ass+=f"Dialogue: 0,{ts(g[0][1])},{ts(g[-1][2]+.08)},c,{' '.join(x[0] for x in g).upper()}\n"; g=[]
+    for j,wd in enumerate(words):
+        g.append((wd,at(j/len(words))))
+        if len(g)>=3 or wd[-1] in '.?!,' or j==len(words)-1:
+            ev.append([g[0][1],at((j+1)/len(words))+.08,' '.join(x[0] for x in g).upper()]); g=[]
+for i,(a,b,t_) in enumerate(ev):
+    if i+1<len(ev): b=min(b,ev[i+1][0])
+    ass+=f"Dialogue: 0,{ts(a)},{ts(max(b,a+.05))},c,{t_}\n"
 open('c.ass','w').write(ass)
 sh('ffmpeg','-y','-v','error','-framerate',str(T['fps']),'-i','frames/%05d.png','-i','mix.wav','-vf','scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,noise=alls=4:allf=t,ass=c.ass','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','final/upload.mp4')
 sh('ffmpeg','-y','-v','error','-i','final/upload.mp4','-vf','scale=720:1280','-c:v','libx264','-crf','27','-c:a','aac','-b:a','128k','final/phone.mp4')
