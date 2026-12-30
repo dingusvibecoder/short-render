@@ -1,16 +1,18 @@
 import sys,json,re,os,difflib,torch,torchaudio,numpy as np
 from script import S,WHO
+import script
+EMO=getattr(script,'EMO',{})
 from faster_whisper import WhisperModel
 from chatterbox.tts import ChatterboxTTS
 i,K=map(int,sys.argv[1:3]); torch.set_num_threads(os.cpu_count())
 jobs=[(s,a,w,t) for s,L in S.items() for a,w,t in L]+[(s,a,'N2',t) for s,L in S.items() for a,w,t in L if w=='N']
-jobs=[j for j in jobs if j[0] in set(['st-vambul'])][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
+jobs=[j for j in jobs if j[0] in set(['st-ccat', 'st-cchef', 'st-cgym', 'st-cphoto', 'st-cwifi', 'st-hnight1', 'st-hnight2', 'st-hnight3', 'st-hnight4', 'st-hnight5', 'st-kfood', 'st-kpets', 'st-kschool', 'st-ksleep', 'st-kweather', 'st-rnap', 'st-rsneeze', 'st-vambul', 'st-vking', 'st-vrocket', 'st-vsub'])][i::K]; M=ChatterboxTTS.from_pretrained(device='cpu'); W=WhisperModel('small.en',compute_type='int8'); os.makedirs('vox',exist_ok=True)
 norm=lambda x:re.sub(r'[^a-z0-9 ]','',x.lower())
 for s,a,w,t in jobs:
     ref,ex,cfg=WHO[w]; x=t.replace('*','').replace('G P S','GPS'); 
-    for k in range(2):
+    for k in range(3):
         n=f'vox/{s}-{a}-{w}-{k}'; torch.manual_seed(100*k+7)
-        try: y=M.generate(x,audio_prompt_path=f'ref/{ref}.wav' if ref else None,exaggeration=ex+(.12*(k-1)),cfg_weight=cfg,temperature=.75)
+        try: y=M.generate(x,audio_prompt_path=f'ref/{ref}.wav' if ref else None,exaggeration=min(1.25,ex+EMO.get((s,a),0)+(.12*(k-1))),cfg_weight=max(.25,cfg-EMO.get((s,a),0)*.4),temperature=.75)
         except Exception as e: print('ERR',n,e,flush=True); continue
         torchaudio.save(n+'.wav',y,M.sr,encoding='PCM_S',bits_per_sample=16)
         seg,_=W.transcribe(n+'.wav',word_timestamps=True,language='en'); ws=[(q.word.strip(),round(q.start,3),round(q.end,3)) for g in seg for q in g.words]
