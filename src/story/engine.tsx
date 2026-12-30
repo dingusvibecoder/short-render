@@ -131,10 +131,18 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
     const words = (c.props ?? []).some((p) => ['sign', 'poster', 'board', 'screen'].includes(p.k)); // never zoom past text
     if (!words && Math.floor((f - a) / 48) % 2 === 1) { const k = kind === 'close' ? 0.88 : 0.72, an = Math.floor((f - a) / 48) % 4 === 1 ? 0.22 : -0.22, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + (vx * Math.cos(an) + vz * Math.sin(an)) * k; cam[2] = look[2] + (-vx * Math.sin(an) + vz * Math.cos(an)) * k; cam[1] = look[1] + (cam[1] - look[1]) * k; }
     if (toon) { const z = 1 - 0.22 * Math.exp(-Math.max(0, f - a) / 3) - (e - 0.5) * 0.06; for (const n of [0, 1, 2]) cam[n] = look[n] + (cam[n] - look[n]) * z; }
+    const hitcut = /boom|thud|thunder|scare/.test(c.sfx ?? '') || c.fx === 'quake', n = Math.round(a / 7);
+    if (kind === 'close' && !words) for (const k of [0, 1, 2]) cam[k] = look[k] + (cam[k] - look[k]) * 1.18; // less face in the lens
+    if (!words && kind !== 'close' && n % 3 === 1) { cam[1] = Math.max(0.35, cam[1] * 0.45); look[1] += 0.2; } // low hero angle
+    if (!words && n % 3 === 2) { const an = n % 2 ? 0.42 : -0.42, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + vx * Math.cos(an) + vz * Math.sin(an); cam[2] = look[2] - vx * Math.sin(an) + vz * Math.cos(an); } // side angle
+    const open = a === 0 ? Math.max(0, 1 - f / 22) : 0;
+    if (open) { const z = 1 - 0.42 * open * open; for (const k of [0, 1, 2]) cam[k] = look[k] + (cam[k] - look[k]) * (words ? 1 - 0.12 * open : z); cam[0] += open * 0.9 * (words ? 0 : 1); }
+    if (hitcut || open) { const sh = open ? open * 0.09 : Math.max(0, 1 - (f - a) / 16) * 0.11; cam[0] += Math.sin(f * 2.9) * sh; cam[1] += Math.sin(f * 3.7) * sh; }
     const out = ['street', 'night', 'dusk', 'day'].includes(c.set);
     const air: any = !out ? 'in' : c.set === 'night' ? 'night' : c.set === 'dusk' ? 'dusk' : c.set === 'day' ? 'blue' : 'haze';
-    return <Shot air={toon && out && air === 'haze' ? 'blue' : air} roll={toon ? Math.sin(a * 7.3) * 0.035 : 0} cam={cam} look={look} fov={base[2]} fog={!out ? [25, 70] : [14, 70]} g={{dof: 0}}>
+    return <Shot air={toon && out && air === 'haze' ? 'blue' : air} roll={(toon ? Math.sin(a * 7.3) * 0.035 : 0) + open * 0.16 + (n % 3 === 1 ? 0.07 : 0)} cam={cam} look={look} fov={base[2]} fog={!out ? [25, 70] : [14, 70]} g={{dof: 0}}>
       {out ? <>{toon ? <T2.Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.25 : 0} /> : <Town f={f} lit={c.set === 'night' ? 0.8 : c.set === 'dusk' ? 0.4 : 0} />}{c.set === 'night' && <><pointLight position={[1, 3.6, 3]} intensity={45} color="#ffd0a0" /><pointLight position={[-3, 3, -3]} intensity={30} color="#80a0ff" /></>}</> : <Room k={c.set} wall={c.wall} />}
+      <directionalLight position={[-3, 3.5, -4]} intensity={1.6} color={c.set === 'night' ? '#7fa0ff' : '#ffe2b0'} />
       {(c.who ?? []).map((w, i) => {
         // characters step to the other side of a standing sign so they never hide the words
         const sg = text.find((p) => p.k !== 'board' && Math.abs(p.p?.[0] ?? 0) > 0.3), side = sg ? Math.sign(sg.p![0]) : 0;
@@ -157,10 +165,10 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
       {(/boom|thud|thunder|scare/.test(c.sfx ?? '') || c.fx === 'quake') && f - a < 10 && <AbsoluteFill><svg viewBox="0 0 1080 1920"><circle cx="540" cy="900" r={80 + (f - a) * 130} fill="none" stroke="#fff" strokeWidth={50 - (f - a) * 5} opacity={1 - (f - a) / 10} /></svg></AbsoluteFill>}
       {f > T.total - 96 && <AbsoluteFill><svg viewBox="0 0 1080 1920">{Array.from({length: 70}, (_, n) => { const u = f - (T.total - 96), x = (n * 397) % 1080, y = -60 - ((n * 211) % 700) + u * (11 + (n % 7) * 2); return <rect key={n} x={x + Math.sin((u + n * 9) / 9) * 40} y={y} width="18" height="30" rx="4" fill={['#ffe03a', '#ff5a5a', '#5affb0', '#5ab4ff', '#ff8ae0'][n % 5]} transform={`rotate(${u * 9 + n * 40} ${x} ${y})`} />; })}</svg></AbsoluteFill>}
       {c.fx === 'flash' && <AbsoluteFill style={{background: '#fff', opacity: 1 - sm(a, a + 8, f)}} />}
-      {(c.fx === 'red' || c.fx === 'scare') && <AbsoluteFill style={{background: 'radial-gradient(circle, transparent 45%, rgba(150,0,0,.6))'}} />}
+      {(c.fx === 'red' || c.fx === 'scare') && <AbsoluteFill style={{background: 'radial-gradient(circle, transparent 45%, rgba(150,0,0,.32))'}} />}
       {c.fx === 'dark' && <AbsoluteFill style={{background: '#000', opacity: sm(b - 14, b - 4, f)}} />}
       {c.top && <div style={{position: 'absolute', left: 40, right: 40, top: 230, textAlign: 'center', fontFamily: FONT, fontSize: 96, color: '#ffd52e', WebkitTextStroke: '16px #15100c', paintOrder: 'stroke fill', transform: `scale(${0.7 + 0.3 * sm(a, a + 6, f)})`}}>{c.top}</div>}
-      {q && <div style={{position: 'absolute', left: 50, right: 50, top: 1235, textAlign: 'center', fontFamily: FONT, fontSize: 84, lineHeight: 1.06, color: '#fff', WebkitTextStroke: '15px #15100c', paintOrder: 'stroke fill', transform: `scale(${k})`}}>{q.w.map(([w], j) => <span key={j} style={{color: w.startsWith('*') ? '#ffd52e' : '#fff'}}>{w.replace(/\*/g, '') + (j < q.w.length - 1 ? ' ' : '')}</span>)}</div>}
+      {q && <div style={{position: 'absolute', left: 50, right: 50, top: 1235, textAlign: 'center', fontFamily: FONT, fontSize: 94, lineHeight: 1.06, color: '#fff', WebkitTextStroke: '15px #15100c', paintOrder: 'stroke fill', transform: `scale(${k})`}}>{q.w.map(([w, at], j) => { const on = f >= at && (j === q.w.length - 1 || f < q.w[j + 1][1]), sc = on ? 1 + 0.16 * Math.max(0, 1 - Math.abs(f - at - 3) / 6) : 1; return <span key={j} style={{display: 'inline-block', margin: '0 14px', transform: `scale(${sc})`, color: on || w.startsWith('*') ? '#ffd52e' : '#fff', textShadow: '0 8px 14px rgba(0,0,0,.55)'}}>{w.replace(/\*/g, '')}</span>; })}</div>}
       {c.pop && f - a < 30 && <div style={{position: 'absolute', top: 430, left: 60, right: 60, textAlign: i % 2 ? 'right' : 'left', fontFamily: FONT, fontSize: 135, color: ['#ffe03a', '#ff5a5a', '#5affb0'][i % 3], WebkitTextStroke: '18px #140d12', paintOrder: 'stroke fill', transform: `rotate(${i % 2 ? 9 : -9}deg) scale(${f - a < 5 ? 0.3 + (f - a) * 0.2 : 1 + Math.sin((f - a) * 0.8) * 0.05})`}}>{c.pop}</div>}
       <Badge a={T.total - 100} y={330} />
     </AbsoluteFill>;
