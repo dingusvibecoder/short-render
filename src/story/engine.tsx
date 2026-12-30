@@ -121,7 +121,9 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
   const Scene: React.FC<{c: Cut; a: number; b: number}> = ({c, a, b}) => {
     const f = useCurrentFrame(), t = (f - a) / Math.max(1, b - a), on = c.on ?? [0, 0, 0];
     const say = T.lines.find((l) => f >= l.at && f < l.at + l.dur);
-    const kind = c.cam ?? 'med', push = kind === 'push', base = CAM[push ? 'med' : kind], to = CAM[push ? 'close' : kind];
+    // shots with writing: frame wide enough that no sign, poster or screen is cut off
+    const text = (c.props ?? []).filter((p) => ['sign', 'poster', 'board', 'screen'].includes(p.k));
+    const asked = c.cam ?? 'med', kind = text.length ? (text.some((p) => p.k === 'board' || Math.abs(p.p?.[0] ?? 0) > 0.4) ? 'wide' : asked === 'wide' || asked === 'far' ? asked : 'med') : asked, push = kind === 'push', base = CAM[push ? 'med' : kind], to = CAM[push ? 'close' : kind];
     const e = sm(0, 1, t), drift = push ? 0 : (e - 0.5) * 0.7, q = c.fx === 'quake' ? [Math.sin(f * 2.1) * 0.05, Math.sin(f * 2.7) * 0.05] : [0, 0];
     const cam: V3 = [mix(base[0][0], to[0][0], push ? e : 0) + on[0] + drift + q[0], mix(base[0][1], to[0][1], push ? e : 0) + on[1] + q[1], mix(base[0][2], to[0][2], push ? e : 0) + on[2] - (push ? 0 : e * 0.25)];
     const look: V3 = [mix(base[1][0], to[1][0], push ? e : 0) + on[0], mix(base[1][1], to[1][1], push ? e : 0) + on[1], on[2]];
@@ -140,7 +142,7 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
         return <G key={i} i={i + 2} {...act} p={[x, w.y ?? (lie ? 0.85 : w.act === 'sit' ? -0.35 : 0), z]} ry={w.ry ?? 0} s={w.s ?? 1} nod={w.nod ?? 0} {...(w.hat ? {hat: w.hat} : {})} {...(w.hatR ? {hatR: w.hatR} : {})} face={{mood: w.mood ?? 'calm', py: w.py ?? 0, px: w.px ?? 0, blink: blinkAt(f, i), ...(talking ? {mouth: say!.m?.[f - say!.at] ?? 0} : {})}} />;
       })}
       {c.crowd ? [...Array(c.crowd)].map((_, i) => { const s = i % 2 ? 1 : -1; const F2 = toon ? T2.Folk : Folk; return <F2 key={'c' + i} i={i + 1} p={[s * (1.6 + hash(i, 3) * 1.4), 0, -0.8 - Math.floor(i / 2) * 1.3]} ry={-s * 0.3} face={{mood: c.fx === 'scare' ? 'scared' : 'calm', blink: blinkAt(f, i)}} />; }) : null}
-      {(c.props ?? []).map((p, i) => <PropV key={i} q={p} f={f} t={t} toon={toon} />)}
+      {(c.props ?? []).map((p, i) => <PropV key={i} q={['sign', 'poster', 'board', 'screen'].includes(p.k) && p.p ? {...p, p: [Math.max(-1, Math.min(1, p.p[0])), p.p[1], p.p[2]] as V3} : p} f={f} t={t} toon={toon} />)}
     </Shot>;
   };
   const PH = T.lines.flatMap((l) => { const o: {a: number; b: number; w: [string, number][]}[] = []; let c: [string, number][] = []; const push = () => { if (c.length) o.push({a: c[0][1], b: 0, w: c}); c = []; }; l.words.forEach((w) => { c.push(w); if (/[.,?!]$/.test(w[0]) || c.length >= 4 || c.map((q) => q[0]).join(' ').length > 17) push(); }); push(); o.forEach((q, i) => (q.b = o[i + 1]?.a ?? l.at + l.dur + 6)); return o; });
