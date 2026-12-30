@@ -14,9 +14,9 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npx remotion browser ensure
       - run: |
-          A=$(( 772 * ${{ matrix.i }} / 20 )); B=$(( 772 * (${{ matrix.i }} + 1) / 20 - 1 ))
+          A=$(( 722 * ${{ matrix.i }} / 20 )); B=$(( 722 * (${{ matrix.i }} + 1) / 20 - 1 ))
           P=$(printf %02d ${{ matrix.i }})
-          for t in 1 2 3; do npx remotion render src/index.ts StVking out/p$P.mp4 --codec=h264 --crf=15 --frames=$A-$B --muted --gl=swangle --concurrency=2 --timeout=240000 && break; done
+          for t in 1 2 3; do npx remotion render src/index.ts StVambul out/p$P.mp4 --codec=h264 --crf=15 --frames=$A-$B --muted --gl=swangle --concurrency=2 --timeout=240000 && break; done
           test -s out/p$P.mp4
       - uses: actions/upload-artifact@v4
         with: {name: 'p${{ matrix.i }}', path: out/*.mp4, retention-days: 1}
@@ -37,4 +37,4 @@ jobs:
           ffmpeg -nostdin -y -v error -i final/phone.mp4 -vf "fps=36/$R,scale=150:-1,tile=12x3" -frames:v 1 final/sheet.png
           { echo "len $R"; ffprobe -v error -count_packets -select_streams v -show_entries stream=width,height,nb_read_packets -of csv=p=0 master.mp4; ffmpeg -hide_banner -i final/upload.mp4 -af ebur128=peak=true -vn -f null - 2>&1 | grep -E "I:|Peak:" | tail -2; stat -c '%n %s' final/*.mp4; } > final/info.txt
           git config user.name bot; git config user.email bot@users.noreply.github.com
-          git checkout --orphan done-st-vking; git rm -rfq --cached .; git add -f final; git commit -qm "st-vking"; git push -f origin done-st-vking
+          git checkout --orphan done-st-vambul; git rm -rfq --cached .; git add -f final; git commit -qm "st-vambul"; git push -f origin done-st-vambul
