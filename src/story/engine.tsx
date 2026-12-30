@@ -126,7 +126,8 @@ export const make = (timeline: unknown, cutsIn: unknown, toon = false) => {
     const cam: V3 = [mix(base[0][0], to[0][0], push ? e : 0) + on[0] + drift + q[0], mix(base[0][1], to[0][1], push ? e : 0) + on[1] + q[1], mix(base[0][2], to[0][2], push ? e : 0) + on[2] - (push ? 0 : e * 0.25)];
     const look: V3 = [mix(base[1][0], to[1][0], push ? e : 0) + on[0], mix(base[1][1], to[1][1], push ? e : 0) + on[1], on[2]];
     // upgrade: a long shot jumps to a tighter angle every 1.6 s
-    if (Math.floor((f - a) / 48) % 2 === 1) { const k = kind === 'close' ? 0.88 : 0.72, an = Math.floor((f - a) / 48) % 4 === 1 ? 0.22 : -0.22, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + (vx * Math.cos(an) + vz * Math.sin(an)) * k; cam[2] = look[2] + (-vx * Math.sin(an) + vz * Math.cos(an)) * k; cam[1] = look[1] + (cam[1] - look[1]) * k; }
+    const words = (c.props ?? []).some((p) => ['sign', 'poster', 'board', 'screen'].includes(p.k)); // never zoom past text
+    if (!words && Math.floor((f - a) / 48) % 2 === 1) { const k = kind === 'close' ? 0.88 : 0.72, an = Math.floor((f - a) / 48) % 4 === 1 ? 0.22 : -0.22, vx = cam[0] - look[0], vz = cam[2] - look[2]; cam[0] = look[0] + (vx * Math.cos(an) + vz * Math.sin(an)) * k; cam[2] = look[2] + (-vx * Math.sin(an) + vz * Math.cos(an)) * k; cam[1] = look[1] + (cam[1] - look[1]) * k; }
     if (toon) { const z = 1 - 0.22 * Math.exp(-Math.max(0, f - a) / 3) - (e - 0.5) * 0.06; for (const n of [0, 1, 2]) cam[n] = look[n] + (cam[n] - look[n]) * z; }
     const out = ['street', 'night', 'dusk', 'day'].includes(c.set);
     const air: any = !out ? 'in' : c.set === 'night' ? 'night' : c.set === 'dusk' ? 'dusk' : c.set === 'day' ? 'blue' : 'haze';
