@@ -1,0 +1,1 @@
+{"s": "st-sobroke", "a": "n3", "w": "ADAM", "k": 2, "text": "Your bed is a *banana.", "got": "your bed is a banana", "score": 1.0, "dur": 1.6, "words": [["Your", 0.0, 0.26], ["bed", 0.26, 0.56], ["is", 0.56, 0.84], ["a", 0.84, 0.98], ["banana.", 0.98, 1.22]]}
