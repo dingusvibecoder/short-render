@@ -20,7 +20,7 @@ const Flat: React.FC<{a: number; c: string; p?: V3; s?: V3; r?: V3}> = ({a, c, p
 
 const Face: React.FC<{q: NonNullable<AP['face']>; f: number}> = ({q: {mood = 'calm', mouth = 0, px = 0, py = 0, blink = 0, lash, stache}, f}) => {
   const big = mood === 'scared' ? 1.22 : 1, lid = Math.max(0.08, 1 - blink), open = Math.max(mouth, mood === 'scared' ? 0.75 + Math.abs(Math.sin(f * 0.7)) * 0.25 : 0);
-  const brow = {calm: [0, 0], sad: [0.02, -0.35], scared: [0.09, -0.28], happy: [0.05, 0.08], angry: [-0.05, 0.48], odd: [0, 0.15]}[mood];
+  const brow = {calm: [0, 0], sad: [0.02, -0.35], scared: [0.09, -0.28], happy: [0.05, 0.08], angry: [-0.05, 0.48], odd: [0, 0.15]}[mood] ?? [0, 0];
   return <group position={[0, 0, 0.43]}>
     {[-1, 1].map((d) => <group key={d} position={[d * 0.175, 0.07, 0]}>
       <group scale={[big, big * 1.18 * lid, 0.55]}><Ball a={0.14} c="#ffffff" rough={0.2} ink={1.13} /></group>
