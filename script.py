@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','fail','What happens if your brakes fail going downhill?'),('b','N','pump','Pump the pedal fast. That can build the pressure back up.'),('c','N','gear','Nothing? Shift to a lower gear, and let the engine slow you down.'),('d','N','hand','Then pull the parking brake slowly. Yank it, and you will spin.'),('e','N','off','Never turn the car off. You can lose the power steering.'),('f','N','ramp','Aim for a gravel ramp or an uphill road. Subscribe so you remember that.')]
+SFX=[('fail',0.0,'whoosh',0.8,0.6),('fail',0.3,'thud',0.6,0.5),('fail',0.9,'gasp',0.7,0),('pump',0.2,'thud',0.7,0.28),('gear',0.9,'click',1.0,0),('gear',1.1,'growl',0.6,0),('hand',0.7,'scrape',0.6,0),('hand',2.2,'scrape',0.9,0),('hand',2.3,'smash',0.3,0),('off',0.5,'click',0.9,0),('off',1.2,'whoosh',0.6,0),('ramp',0.2,'whoosh',0.6,0),('ramp',1.1,'scrape',0.9,0.5),('ramp',2.8,'ding',0.3,0)]
