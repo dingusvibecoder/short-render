@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','see','What happens if a tornado comes straight at you?'),('b','N','bridge','Do not hide under a bridge. The wind speeds up and can suck you out.'),('c','N','inside','Get inside a strong building. Lowest floor, smallest room, no windows.'),('d','N','cover','Get low and cover your head. Flying junk is what hurts people.'),('e','N','ditch','Stuck outside? Lie flat in a ditch, far from your car and trees.'),('f','N','after','Stay down until the noise is gone. Subscribe so you remember that.')]
+SFX=[('see',0.0,'whoosh',0.9,0.7),('see',0.4,'gasp',0.6,0),('see',1.4,'crack',0.6,0),('bridge',0.2,'whoosh',0.8,0.8),('bridge',2.0,'thud',0.7,0),('inside',0.1,'step',0.5,0.25),('inside',1.8,'thud',0.9,0),('cover',0.3,'smash',0.8,0),('cover',1.2,'boom',0.6,0),('ditch',0.3,'whoosh',0.8,0.7),('ditch',1.6,'crack',0.7,0),('after',0.8,'ding',0.3,0)]
