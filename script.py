@@ -1,0 +1,4 @@
+FPS=24
+BED='water'
+LINES=[('a','N','pull','What happens if a rip current drags you out to sea?'),('b','N','fight','Do not swim straight back. Even an Olympic swimmer cannot beat it.'),('c','N','float','Flip onto your back and float. It will not pull you under.'),('d','N','side','Then swim sideways, along the beach, until the pull stops.'),('e','N','wave','Too tired? Keep floating, wave one arm and yell for help.'),('f','N','shore','Once you are out of the current, swim back in. Subscribe so you remember that.')]
+SFX=[('pull',0.4,'splash',0.6,0),('pull',1.2,'gasp',0.6,0),('fight',0.2,'splash',0.4,0.5),('fight',1.4,'heart',0.6,0.7),('float',0.3,'splash',0.25,0),('float',1.5,'blub',0.1,0.4),('side',0.3,'whoosh',0.4,0),('side',1.0,'splash',0.2,0.6),('wave',0.3,'splash',0.25,0.6),('shore',0.4,'ding',0.25,0)]
