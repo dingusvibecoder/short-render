@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','step','What happens if you step into quicksand?'),('b','N','panic','Kicking is the worst thing you can do. Every kick sinks you deeper.'),('c','N','stop','But movies lie. You are lighter than quicksand, so you stop around your waist.'),('d','N','lean','Drop your bag and lean back, like you are floating in a pool.'),('e','N','wiggle','Now wiggle one leg at a time, slowly, so water gets in around it.'),('f','N','out','Then roll onto solid ground. Never let friends yank you out. Subscribe so you remember that.')]
+SFX=[('step',0.1,'blub',0.25,0.35),('step',0.1,'gasp',0.7,0),('panic',0.2,'blub',0.25,0.25),('panic',0.8,'heart',0.6,0.7),('stop',0.4,'thud',0.5,0),('stop',1.4,'ding',0.2,0),('lean',0.4,'thud',0.6,0),('lean',1.2,'whoosh',0.3,0),('wiggle',0.3,'blub',0.2,0.4),('out',0.3,'scrape',0.4,0),('out',1.2,'thud',0.5,0)]
