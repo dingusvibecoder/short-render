@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','water','What happens if you throw water on an oil fire?'),('b','N','boom','The water sinks, turns to steam, and blasts burning oil everywhere.'),('c','N','off','So do this instead. First, turn off the heat.'),('d','N','lid','Slide a metal lid over the pan. No air means no fire.'),('e','N','leave','Do not move the pan, and do not peek. Let it cool all the way down.'),('f','N','run','Still growing? Get out, shut the door, and call for help. Subscribe so you remember that.')]
+SFX=[('water',0.2,'splash',0.6,0),('water',0.7,'spray',0.9,0),('water',0.8,'boom',0.9,0),('boom',0.3,'spray',0.6,0),('boom',1.9,'boom',1.0,0),('boom',1.9,'spray',0.8,0),('off',1.5,'click',1.0,0),('lid',0.9,'scrape',0.6,0),('lid',1.6,'thud',0.7,0),('lid',1.8,'spray',0.3,0),('leave',0.5,'thud',0.3,0),('run',0.2,'step',0.5,0.25),('run',2.6,'thud',0.9,0)]
