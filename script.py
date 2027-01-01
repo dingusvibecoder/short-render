@@ -1,0 +1,4 @@
+FPS=24
+BED='water'
+LINES=[('a','N','close','What happens if a shark swims straight at you?'),('b','N','splash','Do not splash and race away. That makes you look like a hurt fish.'),('c','N','stare','Turn and face it. Sharks like to sneak up, so keep your eyes on it.'),('d','N','back','Back away slowly toward your boat, and never turn around.'),('e','N','hit','If it bites, fight back. Hit the eyes and the gills as hard as you can.'),('f','N','boat','Then get out, press hard on the wound, and call for help. Subscribe so you remember that.')]
+SFX=[('close',0.0,'heart',0.9,0.55),('close',1.5,'whoosh',0.6,0),('splash',0.1,'splash',0.4,0.5),('stare',0.3,'heart',0.6,0.8),('back',0.3,'blub',0.15,0.3),('hit',0.6,'whoosh',0.5,0),('hit',1.0,'thud',0.9,0.9),('hit',1.1,'blub',0.3,0.3),('boat',0.3,'splash',0.4,0),('boat',1.3,'thud',0.5,0)]
