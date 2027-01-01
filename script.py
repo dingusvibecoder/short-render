@@ -1,0 +1,4 @@
+FPS=24
+BED='forest'
+LINES=[('a','N','bite','What happens if a venomous snake bites you?'),('b','N','suck','Do not suck out the poison, and do not cut it. Movies lie.'),('c','N','away','Back away first. It can bite again.'),('d','N','ring','Take off rings and tight shoes, because everything will swell.'),('e','N','still','Sit down and keep that leg still. Moving pumps venom around faster.'),('f','N','call','No ice, no tight straps. Just call for help and get to a hospital. Subscribe so you remember that.')]
+SFX=[('bite',0.0,'spray',0.8,0),('bite',0.5,'whoosh',0.8,0),('bite',0.62,'thud',0.8,0),('bite',0.8,'gasp',0.8,0),('suck',0.5,'heart',0.6,0.7),('suck',1.2,'thud',0.5,0),('away',0.1,'step',0.6,0.35),('away',0.3,'spray',0.5,0),('ring',0.6,'click',0.8,0),('ring',1.6,'heart',0.6,0.7),('still',0.3,'thud',0.4,0),('still',1.0,'heart',0.7,0.9),('call',0.5,'click',0.5,0.4),('call',2.5,'ding',0.3,0)]
