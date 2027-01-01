@@ -5,7 +5,10 @@ sh('ffmpeg','-y','-v','error','-i','voice.wav','-ar',str(SR),'-ac','1','-c:a','p
 w=wave.open('v.wav'); v=np.frombuffer(w.readframes(w.getnframes()),np.int16)/32768.0; n=int(total*SR); v=np.pad(v,(0,max(0,n-len(v))))[:n]
 rs=np.random.default_rng(3); m=np.zeros(n)
 def put(x,t,g=1):
-    a=int(t*SR); x=x[:max(0,n-a)]; m[a:a+len(x)]+=x*g
+    a=int(t*SR)
+    if a<0: x=x[-a:]; a=0
+    if a>=n: return
+    x=x[:n-a]; m[a:a+len(x)]+=x*g
 def tt(d): return np.arange(int(d*SR))/SR
 def bell(f,d=.9): t=tt(d); return sum(np.sin(2*np.pi*f*k*t)*np.exp(-(4+3*k)*t)/k for k in (1,2.7,5.1))*.4
 def whoosh(d=.45): t=tt(d); x=rs.standard_normal(len(t)); x=np.convolve(x,np.ones(12)/12,'same'); return x*np.sin(np.pi*t/d)**2
