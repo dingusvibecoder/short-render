@@ -1,0 +1,4 @@
+FPS=24
+BED='forest'
+LINES=[('a','N','swarm','What happens if you make a whole beehive angry?'),('b','N','swat','Do not swat at them. That makes them call for backup.'),('c','N','run','Just run, in a straight line, and cover your face.'),('d','N','water','Never jump in water. They will wait for you to come up.'),('e','N','car','Get into a car or a house and shut the door. A few will follow, and that is okay.'),('f','N','scrape','Then scrape the stingers out fast. Trouble breathing? Call for help. Subscribe so you remember that.')]
+SFX=[('swarm',0.0,'crack',0.7,0),('swarm',0.2,'gasp',0.6,0),('swarm',0.3,'scrape',0.25,0.5),('swat',0.2,'whoosh',0.5,0.5),('run',0.1,'step',0.6,0.25),('water',0.5,'splash',0.9,0),('water',1.2,'blub',0.25,0.25),('car',0.1,'step',0.6,0.25),('car',1.9,'thud',0.9,0),('scrape',0.6,'scrape',0.6,0.9),('scrape',3.5,'ding',0.3,0)]
