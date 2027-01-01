@@ -77,7 +77,7 @@ def state(f):
             if 0 < a < 1.8 and z_ > .1: o.hide_render = False; o.location = (x*(.5 + a*1.5), y*(.5 + a*1.5), z_)
         shoot((1.1, -5.2, 1.5), (0, 0, 1.3 + .55*h*(since < 1.5)), 32, 6, .03*(0 < a < .5), t)
     else:
-        k = smooth(.2, 1.6, since); root = (0, -1.5*k, -.65 + .65*k); rot = (0, 0, .1); P = dict(thigh_l=[(X, -1.3*(1-k))], thigh_r=[(X, -1.3*(1-k))], calf_l=[(X, 1.6*(1-k))], calf_r=[(X, 1.6*(1-k))], upperarm_r=[(Y, -.66 + 1.1*smooth(1.8, 2.3, since)), (X, -2.5*smooth(1.8, 2.3, since))], head=[(X, -.25*smooth(1.8, 2.4, since))]); v.update(open=.35, wide=.3); shoot((.7, -5.6 + .5*u, 1.5), (0, -.8, 1.15), 36, 5, t=t)
+        k = smooth(.2, 1.6, since); root = (0, -1.5*k, -.65 + .65*k); rot = (0, 0, .1); P = dict(thigh_l=[(X, -1.3*(1-k))], thigh_r=[(X, -1.3*(1-k))], calf_l=[(X, 1.6*(1-k))], calf_r=[(X, 1.6*(1-k))], **both(lift=.1 + .25*smooth(1.8, 2.3, since), bend=.2 + .6*smooth(1.8, 2.3, since), out=.1), head=[(X, -.25*smooth(1.8, 2.4, since))]); v.update(open=.35, wide=.3); shoot((.7, -5.6 + .5*u, 1.5), (0, -.8, 1.15), 36, 5, t=t)
     for e, x, y, p in CL:
         q = (t*.22 + p) % 1; e.location = (x, y, -45 + q*75); show(e, airb and not (abs(x) < 5 and y < 9))
     for o, (x, y, p) in zip(STR, SP): o.hide_render = not airb or (shot == 'spare' and since > 1.9); o.location = (x, y + .6, -3 + ((t*2.6 + p) % 1)*7)
