@@ -1,0 +1,50 @@
+name: larp
+on: {push: {branches: ['job-larp','job-larp-*']}}
+permissions: {contents: write}
+concurrency: {group: '${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: |
+          pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -q chatterbox-tts faster-whisper "av<16" "setuptools<80"
+          which ffmpeg || { sudo apt-get update -qq; sudo apt-get install -qq ffmpeg > /dev/null; }
+          python voice.py
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: "timeline.json\nvoice.wav", retention-days: 1}
+  render:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: voice}
+      - run: |
+          for t in 1 2 3 4 5; do sudo apt-get update -qq && sudo apt-get install -qq libxi6 libxxf86vm1 libxfixes3 libxrender1 libgl1 libsm6 libxkbcommon0 libegl1 > /dev/null && break; sleep 30; done
+          for t in 1 2 3 4 5 6 7 8; do for M in https://download.blender.org https://mirrors.ocf.berkeley.edu/blender https://mirror.clarkson.edu/blender https://ftp.nluug.nl/pub/graphics/blender; do
+            F=$(curl -sL -m 30 "$M/release/Blender5.3/" | grep -oE 'blender-5\.3[.0-9]*-linux-x64\.tar\.xz' | sort -V | tail -1); [ -n "$F" ] || continue
+            curl -sfL --retry 3 -o b.txz "$M/release/Blender5.3/$F" && tar xJf b.txz && mv blender-5* bl && break 2; rm -rf b.txz blender-5*
+          done; sleep $((RANDOM % 30 + 10)); done; test -x bl/blender
+      - run: bl/blender -b --python-exit-code 1 --python scene.py -- ${{ matrix.i }} 20
+      - uses: actions/upload-artifact@v4
+        with: {name: 'f${{ matrix.i }}', path: frames, retention-days: 1}
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: voice}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'f*', path: frames, merge-multiple: true}
+      - run: sudo apt-get update -qq; sudo apt-get install -qq ffmpeg fonts-liberation > /dev/null; pip install -q numpy; mkdir final; python3 finish.py
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout --orphan done; git rm -rfq --cached .; git add -f final; git commit -qm larp; git push -f origin done:done-${GITHUB_REF_NAME#job-}
