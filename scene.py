@@ -71,7 +71,7 @@ def state(f):
         q = smooth(1.7, 2.3, since); RD.rotation_euler = (0, 0, -1.7*(1-q)); root = (0, .45, -.48*smooth(2.4, 3.0, since)); k = smooth(2.4, 3.0, since); RDB.hide_render = since > 2.45; rot = (0, 0, .0); P = dict(thigh_l=[(X, -1.5*k)], thigh_r=[(X, -1.5*k)], calf_l=[(X, 2.0*k)], calf_r=[(X, 2.0*k)], **both(lift=.5 + .9*k, bend=.5 + 1.4*k, inn=.3*k)); v.update(fear=.8, wide=.5)
         shoot((.25, -2.75, 1.5), (0, .5, 1.1), 24, 6, .008, t)
     elif shot == 'cover':
-        root = (0, .45, -.62); P = dict(thigh_l=[(X, -1.9)], thigh_r=[(X, -1.9)], calf_l=[(X, 2.3)], calf_r=[(X, 2.3)], spine_01=[(X, .5)], head=[(X, .55)], **both(lift=2.55, bend=2.3, inn=.6)); v.update(squint=1); INL.data.energy = 26*(.5 + .5*(s(t*23) > -.2)); RDB.hide_render = True
+        root = (0, .45, -.62); P = dict(thigh_l=[(X, -1.9)], thigh_r=[(X, -1.9)], calf_l=[(X, 2.3)], calf_r=[(X, 2.3)], spine_01=[(X, .5)], head=[(X, .55)], **both(lift=1.7, bend=1.6, inn=.3, fin=.9)); v.update(squint=1); INL.data.energy = 26*(.5 + .5*(s(t*23) > -.2)); RDB.hide_render = True
         for i, o in enumerate(RM[6:10]): a = since - .3 - i*.25; o.location = (-.9 + i*.45, 1.3 - .5*max(0, a) if a < .6 else 1.0, max(.13, 2.0 - 4.9*max(0, a)**2)); o.rotation_euler = (2*min(.6, max(0, a)), a if a > 0 else 0, 0)
         shoot((.7 - .4*u, -2.1, 1.25), (0, .5, .62), 27, 5, .018, t)
     elif shot == 'ditch':
