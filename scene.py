@@ -87,7 +87,7 @@ def state(f):
         if u < 0.3: shoot((4.8, -1.3, 1.5), (4.0, 1.9, 1.1), 45, 3.5, t=t)
         else: shoot((3.0, -4.8, 1.5), (4.0, 2, 1.9), 34, 6, 0.02*(0 < a < 0.4), t)
     else:
-        root = (2.2, 0.4, 0); rot = (0, 0, 0.1); P = dict(head=[(X, -0.3*smooth(0.3, 1, since))], upperarm_r=[(Y, -0.3), (X, -2.0*smooth(0.4, 1.0, since))], lowerarm_r=[(X, -0.9)]); v.update(squint=0.3, open=0.1)
+        root = (2.2, 0.4, 0); rot = (0, 0, 0.1); P = dict(head=[(X, -0.3*smooth(0.3, 1, since))], **both(lift=.25, bend=.6, out=.15*smooth(.4, 1.0, since))); v.update(squint=0.3, open=0.1)
         shoot((1.2, -4.3, 1.5), (2.5, 1, 1.35), 40, 5, t=t)
     for o, (x, y, p) in zip(RAIN, RP): o.hide_render = not wet; o.location = (x, y, 6*(1 - (t*1.5 + p) % 1))
     fl *= fl > 0; bgn.inputs['Strength'].default_value = (1.9 if wet else 3.4) + 5*fl; SUN.data.energy = (2.2 if wet else 3.4) + 5*fl; SUN.data.color = (0.7, 0.8, 1) if wet else (1, 0.9, 0.75)

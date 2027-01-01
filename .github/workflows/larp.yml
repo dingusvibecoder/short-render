@@ -6,7 +6,7 @@ jobs:
   render:
     runs-on: ubuntu-latest
     timeout-minutes: 350
-    strategy: {fail-fast: false, matrix: {i: [6]}}
+    strategy: {fail-fast: false, matrix: {i: [0,1,2,3,4,5]}}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -17,7 +17,7 @@ jobs:
             F=$(curl -sL -m 30 "$M/release/Blender5.3/" | grep -oE 'blender-5\.3[.0-9]*-linux-x64\.tar\.xz' | sort -V | tail -1); [ -n "$F" ] || continue
             curl -sfL --retry 3 -o b.txz "$M/release/Blender5.3/$F" && tar xJf b.txz && mv blender-5* bl && break 2; rm -rf b.txz blender-5*
           done; sleep $((RANDOM % 30 + 10)); done; test -x bl/blender
-      - run: bl/blender -b --python-exit-code 1 --python scene.py -- ${{ matrix.i }} 20
+      - run: SHOT=wait bl/blender -b --python-exit-code 1 --python scene.py -- ${{ matrix.i }} 6
       - uses: actions/upload-artifact@v4
         with: {name: 'f${{ matrix.i }}', path: frames, retention-days: 1}
   join:
@@ -29,6 +29,8 @@ jobs:
         with: {name: voice, run-id: 53106043556, github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'f*', path: frames, merge-multiple: true, run-id: 53106043556, github-token: '${{ github.token }}'}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'f*', path: frames, merge-multiple: true, run-id: 53130721560, github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'f*', path: frames, merge-multiple: true}
       - run: sudo apt-get update -qq; sudo apt-get install -qq ffmpeg fonts-liberation > /dev/null; pip install -q numpy; mkdir final; python3 finish.py

@@ -203,7 +203,7 @@ for pos, col in ((0.22, (0.1, 0.16, 0.24, 1)), (0.4, (0.16, 0.24, 0.34, 1)), (0.
     el = ramp.color_ramp.elements.new(pos); el.color = col
 nt.links.new(mr.outputs['Result'], ramp.inputs['Fac']); nt.links.new(ramp.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.1
 S.render.engine = 'CYCLES'
-cy = S.cycles; cy.device = 'CPU'; cy.samples = 40; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.03
+cy = S.cycles; cy.device = 'CPU'; cy.samples = 22; cy.use_adaptive_sampling = True; cy.adaptive_threshold = 0.06
 cy.use_denoising = True; cy.denoiser = 'OPENIMAGEDENOISE'; cy.max_bounces = 6; cy.transparent_max_bounces = 8
 cy.caustics_reflective = False; cy.caustics_refractive = False; cy.sample_clamp_indirect = 8
 S.render.resolution_x, S.render.resolution_y = 720, 1280
@@ -255,6 +255,7 @@ def run(state):
         if len(ARGS) > 2: S.render.resolution_percentage = int(ARGS[2]); cy.samples = 16
     else:
         part, parts = int(ARGS[0]), int(ARGS[1]); todo = range(part, TOTAL, parts)
+        if os.environ.get('SHOT'): todo = [f for f in range(TOTAL) if shot_at(f)[1] == os.environ['SHOT']][part::parts]
     for f in todo:
         state(f); S.frame_set(1)
         S.render.filepath = os.path.join(HERE, 'frames', '%05d.png' % f)
@@ -292,3 +293,29 @@ def burn(t, speed=1.5):
     for o, mp, sd in FLAMES:
         mp.inputs['Location'].default_value = (sd*3.7, sd*1.9 + t*0.35, -t*speed*(1 + 0.13*(sd % 3)))
         d = CAM.location - o.location; o.rotation_euler = (0, 0, math.atan2(d.x, -d.y))
+# ---------------- reusable car (front is +X, seats at y=-0.3, man root when seated: (-0.28,-0.3,-0.33))
+def make_car(col, loc=(0, 0, 0)):
+    paint = mat('paint', col, 0.18, 0.55, coat=1.0); tyre = mat('tyre', (0.015, 0.015, 0.016), 0.7); pane = mat('pane', (0.75, 0.85, 0.9), 0.02, trans=0.95); dash = mat('dash', (0.03, 0.03, 0.035), 0.45)
+    lamp = mat('lamp', (1, 0.9, 0.7), 0.1, emit=(1, 0.9, 0.7), strength=1.5); tail = mat('tailq', (0.8, 0.02, 0.02), 0.35, emit=(0.8, 0.02, 0.02), strength=1.5); C = empty('car', loc); c = lambda o: child(o, C)
+    c(box('floor', (3.5, 1.55, 0.14), (0, 0, 0.3), dash, 0.05)); c(box('hood', (1.15, 1.62, 0.5), (1.45, 0, 0.62), paint, 0.2, seg=5)); c(box('boot', (0.85, 1.62, 0.55), (-1.55, 0, 0.64), paint, 0.2, seg=5)); c(box('roof', (1.55, 1.52, 0.1), (-0.3, 0, 1.6), paint, 0.05, seg=4))
+    c(box('far', (2.0, 0.09, 0.55), (-0.1, 0.77, 0.62), paint, 0.04)); C['x'] = 0; door = empty('door', (0.9, -0.77, 0)); c(door); child(box('dr', (2.0, 0.09, 0.55), (-1.0, 0, 0.62), paint, 0.04), door); child(box('dh', (0.18, 0.04, 0.045), (-1.45, -0.06, 0.74), chrome, 0.015), door)
+    for y in (-0.74, 0.74):
+        c(box('ap', (0.09, 0.08, 0.94), (0.68, y, 1.24), paint, 0.02, (0, math.radians(-42), 0))); c(box('cp', (0.14, 0.08, 0.76), (-1.06, y, 1.24), paint, 0.03, (0, math.radians(14), 0)))
+    c(box('fg', (1.6, 0.012, 0.62), (-0.22, 0.74, 1.23), pane)); c(box('ws', (0.012, 1.45, 0.9), (0.66, 0, 1.25), pane, rot=(0, math.radians(-42), 0)))
+    for x in (-1.25, 1.3):
+        for y in (-0.8, 0.8): c(cyl('wh', 0.36, 0.24, (x, y, 0.36), tyre, rot=(math.pi/2, 0, 0), bevel=0.07)); c(cyl('rim', 0.2, 0.26, (x, y, 0.36), chrome, rot=(math.pi/2, 0, 0), bevel=0.02))
+    for y in (-0.55, 0.55): c(box('hd', (0.04, 0.3, 0.13), (2.03, y, 0.7), lamp, 0.02)); c(box('tl', (0.04, 0.3, 0.12), (-1.98, y, 0.75), tail, 0.02))
+    c(box('sb', (0.5, 0.55, 0.14), (-0.28, -0.3, 0.55), leather, 0.06)); c(box('sk', (0.14, 0.55, 0.75), (-0.6, -0.3, 0.95), leather, 0.07, (0, math.radians(-10), 0))); c(box('db', (0.3, 1.45, 0.25), (0.72, 0, 0.88), dash, 0.09)); c(torus('sw', 0.17, 0.025, (0.42, -0.3, 0.98), black, (0, math.radians(70), 0)))
+    return C, door
+def sitting(**k): return dict(dict(thigh_l=[(X, -1.5)], thigh_r=[(X, -1.5)], calf_l=[(X, 0.7)], calf_r=[(X, 0.7)], upperarm_l=[(Y, 0.7), (X, -0.9)], upperarm_r=[(Y, -0.7), (X, -0.9)], lowerarm_l=[(X, -0.5)], lowerarm_r=[(X, -0.5)]), **k)
+def running(t, sp=11.0):
+    q = math.sin(t*sp); return dict(thigh_l=[(X, -0.25 + 0.75*q)], thigh_r=[(X, -0.25 - 0.75*q)], calf_l=[(X, 0.6 + 0.5*q)], calf_r=[(X, 0.6 - 0.5*q)], upperarm_l=[(Y, 0.55), (X, 0.7*q)], upperarm_r=[(Y, -0.55), (X, -0.7*q)], lowerarm_l=[(X, -1.3)], lowerarm_r=[(X, -1.3)], spine_01=[(X, 0.12)])
+def crosses(size=0.8):
+    r_ = mat('redx', (0.8, 0.02, 0.02), 0.35, emit=(0.8, 0.02, 0.02), strength=1.7); return [box('x', (size, 0.03, size*0.14), (0, 0, 0), r_, 0.02, (0, a, 0)) for a in (math.radians(45), math.radians(-45))]
+def heading(dx, dy): return math.atan2(dx, -dy)   # yaw so the man faces (dx, dy)
+def arm(side, lift=0.0, bend=0.15, inn=0.0, out=0.0, fin=0.0):
+    """natural arm: lift = swing the hanging arm forward/up, bend = elbow, inn = elbow toward the middle, fin = forearm across the body"""
+    k = 1 if side == 'l' else -1; h = 0.66*k
+    ax = (math.cos(h), 0, math.sin(h)); az = (-math.sin(h), 0, math.cos(h))      # X and Z as the hanging arm sees them
+    return {f'upperarm_{side}': [(Y, h - out*k), (X, -lift), (Z, -inn*k)], f'lowerarm_{side}': [(ax, -bend), (az, -fin*k)]}
+def both(**k): return {**arm('l', **k), **arm('r', **k)}
