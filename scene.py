@@ -46,7 +46,7 @@ def state(f):
         if u < .55: shoot((-5.4, -2.2, 1.9), (2.5, .1, 1.55), 30, 9, .008, t)
         else: shoot((1.9, 1.9, 1.35), (.28, -.15, 1.0), 42, 4, .008, t)
     elif shot == 'stop':
-        tx = 20 - 16*u; shoot((-.6, -4.6, 1.2), (6.2 - 4.5*u, 0, 1.8), 30, 9, .015, t); root = (0, 90, -9)
+        tx = 27 - 20*u; shoot((4.3, -3.6, .95), (tx + 1.5, -.1, 1.9 + .5*u), 30, 9, .01 + .03*u, t); root = (0, 90, -9)
     elif shot == 'out':
         k = smooth(.2, .6, since); DOOR.rotation_euler = (0, 0, 1.15*k); m = smooth(.7, 1.3, since); r_ = smooth(1.3, 3.2, since); tx = 60
         root = seat.lerp(Vector((1.5, -.35, .05)), m) + Vector((2.2, -2.9, 0))*r_; rot = (0, 0, math.pi - m*(math.pi - heading(2.2, -2.9))); v.update(fear=.7, open=.5)
