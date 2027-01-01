@@ -41,6 +41,8 @@ def state(f):
     trav = t*17.0; slow = 1.0
     if shot == 'ramp': trav = LINES[5]['start']*17 + 12*(1 - math.exp(-since*1.3))
     for o, x in MOV: o.location.x = ((x - trav + 30) % L_) - 30
+    for o, x in MOV:
+        if o.name.startswith('pn') and o.location.y < -4: o.hide_render = shot == 'hand' and u > .6      # never let a tree cross the lens
     v = dict(blink=1.0 if f % 71 < 3 else 0.0); sway = .03*s(t*7) + .02*s(t*13); CAR.location = (0, -1.6 + .15*s(t*1.7), .02*abs(s(t*16))); CAR.rotation_euler = (.5*sway, .01*s(t*15), sway); DOOR.hide_render = False; dr = [o for o in DOOR.children]
     near = shot in ('pump', 'gear', 'hand', 'off'); 
     for o in dr: o.hide_render = near and not (shot == 'hand' and u > .6)

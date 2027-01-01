@@ -255,6 +255,7 @@ def run(state):
         if len(ARGS) > 2: S.render.resolution_percentage = int(ARGS[2]); cy.samples = 16
     else:
         part, parts = int(ARGS[0]), int(ARGS[1]); todo = range(part, TOTAL, parts)
+        if os.environ.get('SHOT'): todo = [f for f in range(TOTAL) if shot_at(f)[1] == os.environ['SHOT'] or str(f % 20) in os.environ.get('BAD', '').split(',')][part::parts]
     for f in todo:
         state(f); S.frame_set(1)
         S.render.filepath = os.path.join(HERE, 'frames', '%05d.png' % f)
