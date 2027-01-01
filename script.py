@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','choke','What happens if you choke and nobody is home?'),('b','N','cough','Can you still cough? Then keep coughing as hard as you can.'),('c','N','call','If no air gets through, call for help now, even if you cannot talk.'),('d','N','fist','Make a fist just above your belly button, and shove it in and up, hard.'),('e','N','chair','Or throw your belly down on the back of a chair, again and again.'),('f','N','pop','That blast of air can pop the food right out. Subscribe so you remember that.')]
+SFX=[('choke',0.1,'gasp',0.9,0.8),('choke',0.5,'heart',0.9,0.6),('cough',0.2,'gasp',0.8,0.5),('call',0.5,'click',0.7,0.5),('call',0.3,'heart',0.8,0.6),('fist',1.2,'thud',0.8,0.8),('fist',0.3,'heart',0.6,0.6),('chair',0.8,'thud',0.9,0.8),('pop',0.5,'pop',1.0,0),('pop',0.7,'gasp',0.8,0),('pop',1.5,'ding',0.3,0)]
