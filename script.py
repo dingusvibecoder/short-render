@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','drop','What happens if your parachute does not open?'),('b','N','spare','Every skydiver carries two. Pull the backup handle right away.'),('c','N','flat','If that fails too, spread out flat. It slows your fall a lot.'),('d','N','aim','Steer toward snow, thick trees, or a swamp. Avoid water. At that speed it hits like concrete.'),('e','N','land','Land feet first, knees bent, and cover your head.'),('f','N','lived','It sounds impossible, but a few people have fallen from planes and lived. Subscribe so you remember that.')]
+SFX=[('drop',0.0,'whoosh',0.9,0),('drop',0.5,'gasp',0.7,0),('drop',1.3,'whoosh',0.7,0),('spare',1.6,'click',0.9,0),('spare',1.9,'whoosh',0.8,0),('flat',0.4,'whoosh',0.7,0.9),('aim',0.4,'whoosh',0.5,1.2),('aim',3.9,'thud',0.4,0),('land',0.3,'whoosh',0.8,0),('land',1.5,'boom',0.9,0),('land',1.5,'crack',0.8,0),('lived',0.6,'step',0.4,0),('lived',1.5,'ding',0.3,0)]
