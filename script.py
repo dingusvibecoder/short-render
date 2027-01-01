@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','storm','What happens if lightning catches you in an open field?'),('b','N','tree','Do not hide under a tree. Lightning hits it, then jumps to you.'),('c','N','flat','Do not lie down either. The shock travels through the ground.'),('d','N','car','Run to a building, or a car with a metal roof. Shut the door.'),('e','N','touch','Keep your hands off the metal. The roof carries the shock around you.'),('f','N','wait','Wait thirty minutes after the last thunder. Subscribe so you remember that.')]
+SFX=[('storm',0.05,'crack',0.9,0),('storm',0.25,'boom',0.9,0),('storm',1.3,'gasp',0.5,0),('tree',0.2,'step',0.5,0.25),('tree',1.7,'crack',1.0,0),('tree',1.85,'boom',1.0,0),('flat',0.5,'thud',0.6,0),('flat',1.6,'crack',0.7,0),('flat',1.8,'boom',0.7,0),('car',0.1,'step',0.5,0.25),('car',2.2,'thud',0.7,0),('touch',1.4,'crack',1.0,0),('touch',1.55,'boom',0.9,0),('wait',0.5,'ding',0.25,0)]
