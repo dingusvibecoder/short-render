@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','slide','What happens if you get caught in an avalanche?'),('b','N','side','Do not race it downhill. Get to the side, where it is weaker.'),('c','N','swim','If it takes you, swim hard. Kick and claw to stay near the top.'),('d','N','air','As it slows, cup a hand over your mouth. That makes a pocket of air.'),('e','N','up','Push your other hand up toward the sky so someone can find you.'),('f','N','dig','Wet snow sets like concrete, so you need friends to dig. Never ski alone. Subscribe so you remember that.')]
+SFX=[('slide',0.0,'boom',0.9,0.8),('slide',0.1,'crack',0.9,0),('slide',0.9,'gasp',0.6,0),('side',0.2,'boom',0.5,0.9),('side',0.3,'step',0.4,0.25),('swim',0.2,'whoosh',0.8,0.6),('swim',0.3,'boom',0.5,0.8),('air',0.3,'scrape',0.5,0),('air',1.5,'heart',0.7,0.8),('up',0.3,'scrape',0.5,0),('up',1.3,'ding',0.3,0),('dig',0.4,'scrape',0.6,0.9),('dig',3.0,'gasp',0.6,0)]
