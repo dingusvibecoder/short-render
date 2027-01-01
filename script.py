@@ -1,0 +1,4 @@
+FPS=24
+BED='wind'
+LINES=[('a','N','blow','What happens if a plane window breaks at thirty thousand feet?'),('b','N','suck','The air blasts out, and it can pull you toward the hole. Your seat belt saves you.'),('c','N','mask','Grab the mask first. You may have less than a minute before you pass out.'),('d','N','help','Put yours on before you help anyone else.'),('e','N','dive','The pilots dive fast, down to where you can breathe. It feels like crashing, but it is not.'),('f','N','belt','So keep that belt on, even when the light is off. Subscribe so you remember that.')]
+SFX=[('blow',0.0,'smash',1.0,0),('blow',0.05,'boom',0.9,0),('blow',0.1,'whoosh',0.9,0.5),('suck',0.2,'whoosh',0.9,0.6),('suck',2.9,'click',0.8,0),('mask',0.2,'ding',0.5,0.9),('mask',0.9,'whoosh',0.5,0),('mask',1.8,'gasp',0.6,0),('help',0.6,'click',0.6,0),('help',1.2,'gasp',0.4,0.9),('dive',0.2,'whoosh',0.8,0.8),('dive',0.3,'boom',0.4,1.3),('belt',0.4,'click',0.9,0),('belt',1.2,'ding',0.3,0)]
