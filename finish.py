@@ -132,7 +132,7 @@ for l in T['lines']:
     at=lambda q: h[min(len(h)-1,int(q*len(h)))][1] if q<1 else h[-1][2]
     tm=[at(j/len(words)) for j in range(len(words))]+[h[-1][2]+.12]
     if len(h)==1: tm=[l['start']+l['dur']*j/len(words) for j in range(len(words)+1)]
-    lim=1 if CAP=='word' else 6 if CAP=='two' else 4; g=[]
+    lim=1 if CAP=='word' else 3 if CAP=='three' else 6 if CAP=='two' else 4; g=[]
     for j,wd in enumerate(words):
         g.append((wd,tm[j],max(tm[j]+.05,tm[j+1])))
         if len(g)>=lim or (wd[-1] in '.?!,' and len(g)>1) or j==len(words)-1 or (lim>1 and len(g)>=lim-1 and wd[-1] in '.?!,'): ev.append([g[0][1],g[-1][2]+.12,g]); g=[]
@@ -141,6 +141,8 @@ for i,(a,b,g) in enumerate(ev):
     b=max(b,a+.05)
     if CAP=='word':
         w_=g[0][0]; c_=('{\\c'+col[hot(w_)]+'}') if hot(w_) else ''; ass+=f"Dialogue: 0,{ts(a)},{ts(b)},c,{{\\fscx82\\fscy82\\t(0,90,\\fscx100\\fscy100)}}{c_}{w_}\n"
+    elif CAP=='three':
+        ws=[x[0] for x in g]; hk=next((i for i,w_ in enumerate(ws) if hot(w_)),max(range(len(ws)),key=lambda i:len(ws[i]))); ass+=f"Dialogue: 0,{ts(a)},{ts(b)},c,{{\\fs84\\fscx90\\fscy90\\t(0,80,\\fscx100\\fscy100)}}"+' '.join(('{\\c'+(col[hot(w_)] if hot(w_) else col['y'])+'}'+w_+'{\\c&HFFFFFF&}') if i==hk else w_ for i,w_ in enumerate(ws))+"\n"
     elif CAP=='top':
         ass+=f"Dialogue: 0,{ts(a)},{ts(b)},m,{{\\fscx90\\fscy90\\t(0,90,\\fscx100\\fscy100)}}"+' '.join(('{\\c'+col[hot(x[0])]+'}'+x[0].upper()+'{\\c&HFFFFFF&}') if hot(x[0]) else x[0].upper() for x in g)+"\n"
     elif CAP=='two':
@@ -157,6 +159,6 @@ for i,(s_,o,n_,v_,c_) in enumerate(HU):
 for s_,o,d_,x_,y_,tx in getattr(SC,'TAGS',[]):
     st=S_[s_]+o; ass+=f"Dialogue: 1,{ts(st)},{ts(min(st+d_,total))},t,{{\\pos({x_},{y_})\\fad(120,80)\\fscx70\\fscy70\\t(0,140,\\fscx100\\fscy100)}}{tx}\n"
 open('c.ass','w').write(ass)
-sh('ffmpeg','-y','-v','error','-framerate',str(T['fps']),'-i','frames/%05d.png','-i','mix.wav','-filter_complex','[0:v]scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,format=gbrp,split[a][b];[b]curves=all=0/0 0.55/0 1/1,scale=270:480,gblur=sigma=9,scale=1080:1920[g];[a][g]blend=all_mode=screen:all_opacity=0.55,eq=saturation=1.12:contrast=1.05,vignette=PI/7,noise=alls=3:allf=t,ass=c.ass[v]','-map','[v]','-map','1:a','-af','loudnorm=I=-14:TP=-1.5:LRA=9','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','final/upload.mp4')
+sh('ffmpeg','-y','-v','error','-framerate',str(T['fps']),'-i','frames/%05d.png','-i','mix.wav','-filter_complex','[0:v]scale=1080:1920:flags=lanczos,unsharp=5:5:0.4,format=gbrp,split[a][b];[b]curves=all=0/0 0.55/0 1/1,scale=270:480,gblur=sigma=9,scale=1080:1920[g];[a][g]blend=all_mode=screen:all_opacity=0.55,eq=saturation=1.12:contrast=1.05,vignette=PI/7,noise=alls=3:allf=t,ass=c.ass[v]','-map','[v]','-map','1:a','-af','loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000,alimiter=limit=.84:level=disabled','-c:v','libx264','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k','-shortest','final/upload.mp4')
 sh('ffmpeg','-y','-v','error','-i','final/upload.mp4','-vf','scale=720:1280','-c:v','libx264','-crf','27','-c:a','aac','-b:a','128k','final/phone.mp4')
 sh('ffmpeg','-y','-v','error','-i','final/upload.mp4','-vf',f"fps=16/{total},scale=300:-1,tile=8x2",'-frames:v','1','final/sheet.png')
