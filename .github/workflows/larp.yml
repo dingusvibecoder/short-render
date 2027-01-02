@@ -1,0 +1,27 @@
+name: larp
+on: {push: {branches: ['job-larp-*']}}
+permissions: {contents: write, actions: read}
+concurrency: {group: '${{ github.ref }}', cancel-in-progress: true}
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'f*', path: frames, merge-multiple: true, run-id: '53253763102', github-token: '${{ github.token }}'}
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: |
+          sudo apt-get update -qq; sudo apt-get install -qq ffmpeg > /dev/null; mkdir final
+          W=$(python3 -c "import json;print(json.load(open('timeline.json'))['total'])"); N=$(ls frames | wc -l); echo "$N of $W frames"; test "$N" = "$W"
+          ffmpeg -y -v error -framerate 30 -i frames/%05d.jpg -vf "scale=1080:1920:flags=lanczos,format=yuv420p" -c:v libx264 -preset fast -crf 12 -g 15 public/picture.mp4
+          ffmpeg -y -v error -framerate 30 -i frames/%05d.jpg -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p final/picture.mp4; [ $(stat -c%s final/picture.mp4) -lt 95000000 ] || rm final/picture.mp4
+          npm ci --no-audit --no-fund --loglevel=error; npx tsc --noEmit; npx remotion browser ensure
+          npx remotion render src/index.ts PelagiaEp1 out.mp4  --codec=h264 --crf=15 --audio-codec=aac --audio-bitrate=256k --log=warn
+          ffmpeg -y -v error -i out.mp4 -c:v copy -af "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000" -c:a aac -b:a 256k -movflags +faststart full.mp4
+          ls -la full.mp4; if [ $(stat -c%s full.mp4) -lt 90000000 ]; then cp full.mp4 final/upload.mp4; else ffmpeg -y -v error -i full.mp4 -c:v libx264 -preset slow -crf 16 -maxrate 10500k -bufsize 15000k -pix_fmt yuv420p -c:a copy -movflags +faststart final/upload.mp4; fi
+          for p in 1 2; do ffmpeg -y -v error -i full.mp4 -c:v libx265 -preset slow -b:v 1130k -pix_fmt yuv420p -tag:v hvc1 -x265-params "pass=$p:log-level=error" $([ $p = 1 ] && echo "-an -f null /dev/null" || echo "-c:a aac -b:a 128k -movflags +faststart final/small.mp4"); done
+          ffmpeg -y -v error -i final/upload.mp4 -vf "fps=1/2.48,scale=216:-1,tile=8x3" -frames:v 1 final/sheet.png; ls -la final
+      - run: |
+          git config user.name bot; git config user.email bot@users.noreply.github.com
+          git checkout --orphan done; git rm -rfq --cached .; find final -size +95M -delete; git add -f final; git commit -qm larp; git push -f origin done:done-${GITHUB_REF_NAME#job-}
